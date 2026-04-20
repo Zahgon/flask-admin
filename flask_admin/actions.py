@@ -28,8 +28,7 @@ def action(
     """
 
     def wrap(f: t.Callable[..., t.Any]) -> t.Callable[..., t.Any]:
-        f._action = (name, text, confirmation)  # type: ignore[attr-defined]
-        return f
+        pass
 
     return wrap
 
@@ -83,26 +82,13 @@ class ActionsMixin:
         :param name:
             Action name
         """
-        return True
+        pass
 
     def get_actions_list(self) -> tuple[list[t.Any], dict[t.Any, t.Any]]:
         """
         Return a list and a dictionary of allowed actions.
         """
-        actions = []
-        actions_confirmation = {}
-
-        for act in self._actions:
-            name, text = act
-
-            if self.is_action_allowed(name):
-                actions.append((name, text_type(text)))
-
-                confirmation = self._actions_data[name][2]
-                if confirmation:
-                    actions_confirmation[name] = text_type(confirmation)
-
-        return actions, actions_confirmation
+        pass
 
     def handle_action(self, return_view: str | None = None) -> T_RESPONSE:
         """
@@ -113,26 +99,4 @@ class ActionsMixin:
             If not provided, will return user to the return url in the form
             or the list view.
         """
-        form = self.action_form()  # type: ignore[attr-defined]
-
-        if self.validate_form(form):  # type: ignore[attr-defined]
-            # using getlist instead of FieldList for backward compatibility
-            ids = request.form.getlist("rowid")
-            action = form.action.data
-
-            handler = self._actions_data.get(action)
-
-            if handler and self.is_action_allowed(action):
-                response = handler[0](ids)
-
-                if response is not None:
-                    return response
-        else:
-            flash_errors(form, message="Failed to perform action. %(error)s")
-
-        if return_view:
-            url = self.get_url("." + return_view)  # type: ignore[attr-defined]
-        else:
-            url = get_redirect_target() or self.get_url(".index_view")  # type: ignore[attr-defined]
-
-        return redirect(url)
+        pass

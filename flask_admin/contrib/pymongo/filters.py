@@ -42,8 +42,7 @@ class BasePyMongoFilter(filters.BaseFilter):
 # Common filters
 class FilterEqual(BasePyMongoFilter):
     def apply(self, query: t.Any, value: t.Any) -> t.Any:
-        query.append({self.column: value})
-        return query
+        pass
 
     def operation(self) -> T_TRANSLATABLE:
         return lazy_gettext("equals")
@@ -51,8 +50,7 @@ class FilterEqual(BasePyMongoFilter):
 
 class FilterNotEqual(BasePyMongoFilter):
     def apply(self, query: t.Any, value: t.Any) -> t.Any:
-        query.append({self.column: {"$ne": value}})
-        return query
+        pass
 
     def operation(self) -> T_TRANSLATABLE:
         return lazy_gettext("not equal")
@@ -60,9 +58,7 @@ class FilterNotEqual(BasePyMongoFilter):
 
 class FilterLike(BasePyMongoFilter):
     def apply(self, query: t.Any, value: t.Any) -> t.Any:
-        regex = parse_like_term(value)
-        query.append({self.column: {"$regex": regex}})
-        return query
+        pass
 
     def operation(self) -> T_TRANSLATABLE:
         return lazy_gettext("contains")
@@ -70,9 +66,7 @@ class FilterLike(BasePyMongoFilter):
 
 class FilterNotLike(BasePyMongoFilter):
     def apply(self, query: t.Any, value: t.Any) -> t.Any:
-        regex = parse_like_term(value)
-        query.append({self.column: {"$not": re.compile(regex)}})
-        return query
+        pass
 
     def operation(self) -> T_TRANSLATABLE:
         return lazy_gettext("not contains")
@@ -80,12 +74,7 @@ class FilterNotLike(BasePyMongoFilter):
 
 class FilterGreater(BasePyMongoFilter):
     def apply(self, query: t.Any, value: t.Any) -> t.Any:
-        try:
-            value = float(value)
-        except ValueError:
-            value = 0
-        query.append({self.column: {"$gt": value}})
-        return query
+        pass
 
     def operation(self) -> T_TRANSLATABLE:
         return lazy_gettext("greater than")
@@ -93,12 +82,7 @@ class FilterGreater(BasePyMongoFilter):
 
 class FilterSmaller(BasePyMongoFilter):
     def apply(self, query: t.Any, value: t.Any) -> t.Any:
-        try:
-            value = float(value)
-        except ValueError:
-            value = 0
-        query.append({self.column: {"$lt": value}})
-        return query
+        pass
 
     def operation(self) -> T_TRANSLATABLE:
         return lazy_gettext("smaller than")
@@ -107,11 +91,9 @@ class FilterSmaller(BasePyMongoFilter):
 # Customized type filters
 class BooleanEqualFilter(FilterEqual, filters.BaseBooleanFilter):
     def apply(self, query: t.Any, value: t.Any) -> t.Any:
-        query.append({self.column: value == "1"})
-        return query
+        pass
 
 
 class BooleanNotEqualFilter(FilterNotEqual, filters.BaseBooleanFilter):
     def apply(self, query: t.Any, value: t.Any) -> t.Any:
-        query.append({self.column: value != "1"})
-        return query
+        pass

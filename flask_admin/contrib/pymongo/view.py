@@ -136,7 +136,7 @@ class ModelView(BaseModelView):
         :param model:
             Model instance
         """
-        return model.get("_id")
+        pass
 
     def scaffold_list_columns(self):
         """
@@ -190,46 +190,13 @@ class ModelView(BaseModelView):
         """
         Get unformatted field value from the model
         """
-        return model.get(name)
+        pass
 
     def _search(self, query: dict[str, t.Any], search_term: str) -> dict[str, t.Any]:
-        values = search_term.split(" ")
-
-        queries: list[dict[str, t.Any]] = []
-
-        # Construct inner querie
-        for value in values:
-            if not value:
-                continue
-
-            regex = parse_like_term(value)
-
-            stmt = []
-            for field in self._search_fields:
-                stmt.append({field: {"$regex": regex}})
-
-            if stmt:
-                if len(stmt) == 1:
-                    queries.append(stmt[0])
-                else:
-                    queries.append({"$or": stmt})
-
-        # Construct final query
-        if queries:
-            if len(queries) == 1:
-                final = queries[0]
-            else:
-                final = {"$and": queries}
-
-            if query:
-                query = {"$and": [query, final]}
-            else:
-                query = final
-
-        return query
+        pass
 
     def get_query(self) -> dict[str, t.Any]:
-        return {}
+        pass
 
     def get_list(  # type: ignore[override]
         self,
@@ -261,66 +228,10 @@ class ModelView(BaseModelView):
             overriden to change the page_size limit. Removing the page_size
             limit requires setting page_size to 0 or False.
         """
-        query = self.get_query()
-
-        # Filters
-        if self._filters:
-            data: list[str] | str = []
-
-            for flt, _flt_name, value in filters:  # type: ignore[union-attr]
-                f = self._filters[flt]
-                data = f.apply(data, f.clean(value))
-
-            if data:
-                if len(data) == 1:
-                    query = data[0]  # type: ignore[assignment]
-                else:
-                    query["$and"] = data
-
-        # Search
-        if self._search_supported and search:
-            query = self._search(query, search)
-
-        # Get count
-        count = self.coll.count_documents(query) if not self.simple_list_pager else None
-
-        # Sorting
-        sort_by = None
-
-        if sort_column:
-            sort_by = [
-                (sort_column, pymongo.DESCENDING if sort_desc else pymongo.ASCENDING)
-            ]
-        else:
-            order = self._get_default_order()
-
-            if order:
-                sort_by = [
-                    (col, pymongo.DESCENDING if desc else pymongo.ASCENDING)
-                    for (col, desc) in order
-                ]
-
-        # Pagination
-        if page_size is None:
-            page_size = self.page_size
-
-        skip = 0
-
-        if page and page_size:
-            skip = page * page_size
-
-        results = self.coll.find(query, sort=sort_by, skip=skip, limit=page_size)
-
-        if execute:
-            results = list(results)
-
-        return count, results
+        pass
 
     def _get_valid_id(self, id):
-        try:
-            return ObjectId(id)
-        except InvalidId:
-            return id
+        pass
 
     def get_one(self, id):
         """
@@ -329,13 +240,13 @@ class ModelView(BaseModelView):
         :param id:
             Model ID
         """
-        return self.coll.find_one({"_id": self._get_valid_id(id)})
+        pass
 
     def edit_form(self, obj):  # type: ignore[override]
         """
         Create edit form from the MongoDB document
         """
-        return self._edit_form_class(get_form_data(), **obj)
+        pass
 
     def create_model(self, form):
         """
@@ -344,18 +255,7 @@ class ModelView(BaseModelView):
         :param form:
             Form instance
         """
-        try:
-            model = form.data
-            self._on_model_change(form, model, True)
-            self.coll.insert_one(model)
-        except Exception as ex:
-            flash(gettext("Failed to create record. %(error)s", error=str(ex)), "error")
-            log.exception("Failed to create record.")
-            return False
-        else:
-            self.after_model_change(form, model, True)
-
-        return model
+        pass
 
     def update_model(self, form, model):
         """
@@ -366,20 +266,7 @@ class ModelView(BaseModelView):
         :param model:
             Model instance to update
         """
-        try:
-            model.update(form.data)
-            self._on_model_change(form, model, False)
-
-            pk = self.get_pk_value(model)
-            self.coll.replace_one({"_id": pk}, model)
-        except Exception as ex:
-            flash(gettext("Failed to update record. %(error)s", error=str(ex)), "error")
-            log.exception("Failed to update record.")
-            return False
-        else:
-            self.after_model_change(form, model, False)
-
-        return True
+        pass
 
     def delete_model(self, model):
         """
@@ -388,30 +275,12 @@ class ModelView(BaseModelView):
         :param model:
             Model instance
         """
-        try:
-            pk = self.get_pk_value(model)
-
-            if not pk:
-                raise ValueError("Document does not have _id")
-
-            self.on_model_delete(model)
-            self.coll.delete_one({"_id": pk})
-        except Exception as ex:
-            flash(gettext("Failed to delete record. %(error)s", error=str(ex)), "error")
-            log.exception("Failed to delete record.")
-            return False
-        else:
-            self.after_model_delete(model)
-
-        return True
+        pass
 
     # Default model actions
     def is_action_allowed(self, name):
         # Check delete action permission
-        if name == "delete" and not self.can_delete:
-            return False
-
-        return super().is_action_allowed(name)
+        pass
 
     @action(
         "delete",
@@ -419,24 +288,4 @@ class ModelView(BaseModelView):
         lazy_gettext("Are you sure you want to delete selected records?"),
     )
     def action_delete(self, ids):
-        try:
-            count = 0
-
-            # TODO: Optimize me
-            for pk in ids:
-                if self.delete_model(self.get_one(pk)):
-                    count += 1
-
-            flash(
-                ngettext(
-                    "Record was successfully deleted.",
-                    "%(count)s records were successfully deleted.",
-                    count,
-                    count=count,
-                ),
-                "success",
-            )
-        except Exception as ex:
-            flash(
-                gettext("Failed to delete records. %(error)s", error=str(ex)), "error"
-            )
+        pass

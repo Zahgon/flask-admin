@@ -37,32 +37,28 @@ class BaseMenu:
         raise NotImplementedError()
 
     def is_category(self) -> bool:
-        return False
+        pass
 
     def is_active(self, view: T_MODEL_VIEW) -> bool:
-        for c in self._children:
-            if c.is_active(view):
-                return True
-
-        return False
+        pass
 
     def get_class_name(self) -> str:
-        return self.class_name
+        pass
 
     def get_icon_type(self) -> str | None:
-        return self.icon_type
+        pass
 
     def get_icon_value(self) -> str | None:
-        return self.icon_value
+        pass
 
     def is_visible(self) -> bool:
-        return True
+        pass
 
     def is_accessible(self) -> bool:
         return True
 
     def get_children(self) -> list["BaseMenu"]:
-        return [c for c in self._children if c.is_accessible() and c.is_visible()]
+        pass
 
 
 class MenuCategory(BaseMenu):
@@ -74,14 +70,10 @@ class MenuCategory(BaseMenu):
         return None
 
     def is_category(self) -> bool:
-        return True
+        pass
 
     def is_visible(self) -> bool:
-        for c in self._children:
-            if c.is_visible():
-                return True
-
-        return False
+        pass
 
     def is_accessible(self) -> bool:
         for c in self._children:
@@ -132,16 +124,10 @@ class MenuView(BaseMenu):
         return url
 
     def is_active(self, view: T_MODEL_VIEW) -> bool:
-        if view == self._view:
-            return True
-
-        return super().is_active(view)
+        pass
 
     def is_visible(self) -> bool:
-        if self._view is None:
-            return False
-
-        return self._view.is_visible()
+        pass
 
     def is_accessible(self) -> bool:
         if self._view is None:
@@ -200,4 +186,4 @@ class MenuDivider(MenuLink):
 
     def is_visible(self):
         # Return True/False depending on your use-case
-        return True
+        pass

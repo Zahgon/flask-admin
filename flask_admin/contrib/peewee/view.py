@@ -230,14 +230,7 @@ class ModelView(BaseModelView):
         return get_primary_key(self.model)
 
     def get_pk_value(self, model: type[T_PEEWEE_MODEL]) -> t.Any:  # type: ignore[override]
-        if self.model._meta.composite_key:  # type: ignore[attr-defined]
-            return tuple(
-                [
-                    getattr(model, field_name)
-                    for field_name in self.model._meta.primary_key.field_names  # type: ignore[attr-defined]
-                ]
-            )
-        return getattr(model, self._primary_key)
+        pass
 
     def scaffold_list_columns(self) -> list[str]:
         columns = []
@@ -383,50 +376,20 @@ class ModelView(BaseModelView):
     def _handle_join(
         self, query: ModelSelect, field: t.Any, joins: set[str]
     ) -> ModelSelect:
-        model_class = None
-        try:
-            model_class = field.model_class
-        except AttributeError:
-            model_class = field.model
-        if model_class != self.model:
-            model_name = model_class.__name__
-
-            if model_name not in joins:
-                query = query.join(model_class, JOIN.LEFT_OUTER)
-                joins.add(model_name)
-        return query
+        pass
 
     def _order_by(
         self, query: ModelSelect, joins: set[str], order: list[tuple[str, bool]]
     ) -> tuple[ModelSelect, set[str]]:
-        clauses = []
-        for sort_field, sort_desc in order:
-            query, joins, clause = self._sort_clause(
-                query, joins, sort_field, sort_desc
-            )
-            clauses.append(clause)
-        query = query.order_by(*clauses)
-        return query, joins
+        pass
 
     def _sort_clause(
         self, query: ModelSelect, joins: set[str], sort_field: str, sort_desc: bool
     ) -> tuple[ModelSelect, set[str], Expression]:
-        if isinstance(sort_field, string_types):
-            field = getattr(self.model, sort_field)
-        elif isinstance(sort_field, Field):
-            model_class = None
-            try:
-                model_class = sort_field.model_class
-            except AttributeError:
-                model_class = sort_field.model
-            if model_class != self.model:
-                query = self._handle_join(query, sort_field, joins)
-            field = sort_field
-        clause = field.desc() if sort_desc else field.asc()
-        return query, joins, clause
+        pass
 
     def get_query(self) -> ModelSelect:
-        return self.model.select()
+        pass
 
     def get_list(  # type: ignore[override]
         self,
@@ -458,148 +421,24 @@ class ModelView(BaseModelView):
             overriden to change the page_size limit. Removing the page_size
             limit requires setting page_size to 0 or False.
         """
-
-        query = self.get_query()
-
-        joins: set[str] = set()
-
-        # Search
-        if self._search_supported and search:
-            values = search.split(" ")
-
-            for value in values:
-                if not value:
-                    continue
-
-                term = parse_like_term(value)
-
-                stmt = None
-                for field in self._search_fields:
-                    query = self._handle_join(query, field, joins)
-
-                    q = field**term
-
-                    if stmt is None:
-                        stmt = q
-                    else:
-                        stmt |= q
-
-                query = query.where(stmt)
-
-        # Filters
-        if self._filters:
-            for flt, _flt_name, value in filters:  # type: ignore[union-attr]
-                f = self._filters[flt]
-
-                query = self._handle_join(query, f.column, joins)  # type: ignore[attr-defined]
-                query = f.apply(query, f.clean(value))
-
-        # Get count
-        count = query.count() if not self.simple_list_pager else None
-
-        # Apply sorting
-        order: list[tuple[str, bool]] | None
-        if sort_column is not None:
-            sort_field = t.cast(str, self._sortable_columns[sort_column])
-            order = [(sort_field, sort_desc)]  # type: ignore[list-item]
-            query, joins = self._order_by(query, joins, order)
-        else:
-            order = self._get_default_order()
-            if order:
-                query, joins = self._order_by(query, joins, order)
-
-        # Pagination
-        if page_size is None:
-            page_size = self.page_size
-
-        if page_size:
-            query = query.limit(page_size)
-
-        if page and page_size:
-            query = query.offset(page * page_size)
-
-        if execute:
-            query = list(query.execute())  # type: ignore[assignment]
-
-        return count, query
+        pass
 
     def get_one(self, id: t.Any) -> t.Any:
-        if self.model._meta.composite_key:  # type: ignore[attr-defined]
-            return self.model.get(
-                **dict(zip(self.model._meta.primary_key.field_names, id, strict=False))  # type: ignore[attr-defined]
-            )
-        return self.model.get(**{self._primary_key: id})
+        pass
 
     def create_model(self, form: Form) -> t.Union[bool, T_PEEWEE_MODEL]:
-        try:
-            model = self.model()
-            form.populate_obj(model)
-            self._on_model_change(form, model, True)
-            model.save(force_insert=True)
-
-            # For peewee have to save inline forms after model was saved
-            save_inline(form, model)
-        except Exception as ex:
-            if not self.handle_view_exception(ex):
-                flash(
-                    gettext("Failed to create record. %(error)s", error=str(ex)),
-                    "error",
-                )
-                log.exception("Failed to create record.")
-
-            return False
-        else:
-            self.after_model_change(form, model, True)
-
-        return model
+        pass
 
     def update_model(self, form: Form, model: T_PEEWEE_MODEL) -> bool | None:  # type: ignore[override]
-        try:
-            form.populate_obj(model)
-            self._on_model_change(form, model, False)
-            model.save()
-
-            # For peewee have to save inline forms after model was saved
-            save_inline(form, model)
-        except Exception as ex:
-            if not self.handle_view_exception(ex):
-                flash(
-                    gettext("Failed to update record. %(error)s", error=str(ex)),
-                    "error",
-                )
-                log.exception("Failed to update record.")
-
-            return False
-        else:
-            self.after_model_change(form, model, False)
-
-        return True
+        pass
 
     def delete_model(self, model: T_PEEWEE_MODEL) -> bool:  # type: ignore[override]
-        try:
-            self.on_model_delete(model)
-            model.delete_instance(recursive=True)
-        except Exception as ex:
-            if not self.handle_view_exception(ex):
-                flash(
-                    gettext("Failed to delete record. %(error)s", error=str(ex)),
-                    "error",
-                )
-                log.exception("Failed to delete record.")
-
-            return False
-        else:
-            self.after_model_delete(model)
-
-        return True
+        pass
 
     # Default model actions
     def is_action_allowed(self, name: str) -> bool:
         # Check delete action permission
-        if name == "delete" and not self.can_delete:
-            return False
-
-        return super().is_action_allowed(name)
+        pass
 
     @action(
         "delete",
@@ -607,33 +446,4 @@ class ModelView(BaseModelView):
         lazy_gettext("Are you sure you want to delete selected records?"),
     )
     def action_delete(self, ids: t.Any) -> None:
-        try:
-            model_pk = getattr(self.model, self._primary_key)
-
-            if self.fast_mass_delete:
-                count = self.model.delete().where(model_pk << ids).execute()
-            else:
-                count = 0
-
-                query = self.model.select().filter(model_pk << ids)
-
-                for m in query:
-                    self.on_model_delete(m)
-                    m.delete_instance(recursive=True)
-                    count += 1
-
-            flash(
-                ngettext(
-                    "Record was successfully deleted.",
-                    "%(count)s records were successfully deleted.",
-                    count,
-                    count=count,
-                ),
-                "success",
-            )
-        except Exception as ex:
-            if not self.handle_view_exception(ex):
-                flash(
-                    gettext("Failed to delete records. %(error)s", error=str(ex)),
-                    "error",
-                )
+        pass

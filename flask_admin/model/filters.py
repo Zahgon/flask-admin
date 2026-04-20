@@ -336,8 +336,7 @@ def convert(*args: t.Any) -> t.Callable[..., t.Any]:
     """
 
     def _inner(func: t.Callable[..., t.Any]) -> t.Callable[..., t.Any]:
-        func._converter_for = list(map(lambda x: x.lower(), args))  # type: ignore[attr-defined]
-        return func
+        pass
 
     return _inner
 

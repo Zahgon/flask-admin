@@ -46,12 +46,12 @@ class BaseSQLAFilter(filters.BaseFilter):
     def get_column(
         self, alias: t.Any
     ) -> T_SQLALCHEMY_COLUMN | T_INSTRUMENTED_ATTRIBUTE:
-        return self.column if alias is None else getattr(alias, self.column.key)
+        pass
 
     def apply(
         self, query: T_SQLALCHEMY_QUERY, value: t.Any, alias: t.Any = None
     ) -> t.Any:
-        return super().apply(query, value)
+        pass
 
 
 # Common filters
@@ -59,7 +59,7 @@ class FilterEqual(BaseSQLAFilter):
     def apply(
         self, query: T_SQLALCHEMY_QUERY, value: t.Any, alias: t.Any = None
     ) -> t.Any:
-        return query.filter(self.get_column(alias) == value)
+        pass
 
     def operation(self) -> T_TRANSLATABLE:
         return lazy_gettext("equals")
@@ -69,7 +69,7 @@ class FilterNotEqual(BaseSQLAFilter):
     def apply(
         self, query: T_SQLALCHEMY_QUERY, value: t.Any, alias: t.Any = None
     ) -> t.Any:
-        return query.filter(self.get_column(alias) != value)
+        pass
 
     def operation(self) -> T_TRANSLATABLE:
         return lazy_gettext("not equal")
@@ -79,8 +79,7 @@ class FilterLike(BaseSQLAFilter):
     def apply(
         self, query: T_SQLALCHEMY_QUERY, value: t.Any, alias: t.Any = None
     ) -> t.Any:
-        stmt = tools.parse_like_term(value)
-        return query.filter(self.get_column(alias).ilike(stmt))
+        pass
 
     def operation(self) -> T_TRANSLATABLE:
         return lazy_gettext("contains")
@@ -90,8 +89,7 @@ class FilterNotLike(BaseSQLAFilter):
     def apply(
         self, query: T_SQLALCHEMY_QUERY, value: t.Any, alias: t.Any = None
     ) -> t.Any:
-        stmt = tools.parse_like_term(value)
-        return query.filter(~self.get_column(alias).ilike(stmt))
+        pass
 
     def operation(self) -> T_TRANSLATABLE:
         return lazy_gettext("not contains")
@@ -101,7 +99,7 @@ class FilterGreater(BaseSQLAFilter):
     def apply(
         self, query: T_SQLALCHEMY_QUERY, value: t.Any, alias: t.Any = None
     ) -> t.Any:
-        return query.filter(self.get_column(alias) > value)
+        pass
 
     def operation(self) -> T_TRANSLATABLE:
         return lazy_gettext("greater than")
@@ -111,7 +109,7 @@ class FilterSmaller(BaseSQLAFilter):
     def apply(
         self, query: T_SQLALCHEMY_QUERY, value: t.Any, alias: t.Any = None
     ) -> t.Any:
-        return query.filter(self.get_column(alias) < value)
+        pass
 
     def operation(self) -> T_TRANSLATABLE:
         return lazy_gettext("smaller than")
@@ -121,10 +119,7 @@ class FilterEmpty(BaseSQLAFilter, filters.BaseBooleanFilter):
     def apply(
         self, query: T_SQLALCHEMY_QUERY, value: t.Any, alias: t.Any = None
     ) -> t.Any:
-        if value == "1":
-            return query.filter(self.get_column(alias) == None)  # noqa: E711
-        else:
-            return query.filter(self.get_column(alias) != None)  # noqa: E711
+        pass
 
     def operation(self) -> T_TRANSLATABLE:
         return lazy_gettext("empty")
@@ -146,7 +141,7 @@ class FilterInList(BaseSQLAFilter):
     def apply(
         self, query: T_SQLALCHEMY_QUERY, value: t.Any, alias: t.Any = None
     ) -> t.Any:
-        return query.filter(self.get_column(alias).in_(value))
+        pass
 
     def operation(self) -> T_TRANSLATABLE:
         return lazy_gettext("in list")
@@ -157,8 +152,7 @@ class FilterNotInList(FilterInList):
         self, query: T_SQLALCHEMY_QUERY, value: t.Any, alias: t.Any = None
     ) -> t.Any:
         # NOT IN can exclude NULL values, so "or_ == None" needed to be added
-        column = self.get_column(alias)
-        return query.filter(or_(~column.in_(value), column == None))  # noqa: E711
+        pass
 
     def operation(self) -> T_TRANSLATABLE:
         return lazy_gettext("not in list")
@@ -260,16 +254,14 @@ class DateBetweenFilter(BaseSQLAFilter, filters.BaseDateBetweenFilter):
     def apply(
         self, query: T_SQLALCHEMY_QUERY, value: t.Any, alias: t.Any = None
     ) -> t.Any:
-        start, end = value
-        return query.filter(self.get_column(alias).between(start, end))
+        pass
 
 
 class DateNotBetweenFilter(DateBetweenFilter):
     def apply(
         self, query: T_SQLALCHEMY_QUERY, value: t.Any, alias: t.Any = None
     ) -> t.Any:
-        start, end = value
-        return query.filter(not_(self.get_column(alias).between(start, end)))
+        pass
 
     def operation(self) -> T_TRANSLATABLE:
         return lazy_gettext("not between")
@@ -304,16 +296,14 @@ class DateTimeBetweenFilter(BaseSQLAFilter, filters.BaseDateTimeBetweenFilter):
     def apply(
         self, query: T_SQLALCHEMY_QUERY, value: t.Any, alias: t.Any = None
     ) -> t.Any:
-        start, end = value
-        return query.filter(self.get_column(alias).between(start, end))
+        pass
 
 
 class DateTimeNotBetweenFilter(DateTimeBetweenFilter):
     def apply(
         self, query: T_SQLALCHEMY_QUERY, value: t.Any, alias: t.Any = None
     ) -> t.Any:
-        start, end = value
-        return query.filter(not_(self.get_column(alias).between(start, end)))
+        pass
 
     def operation(self) -> T_TRANSLATABLE:
         return lazy_gettext("not between")
@@ -348,16 +338,14 @@ class TimeBetweenFilter(BaseSQLAFilter, filters.BaseTimeBetweenFilter):
     def apply(
         self, query: T_SQLALCHEMY_QUERY, value: t.Any, alias: t.Any = None
     ) -> t.Any:
-        start, end = value
-        return query.filter(self.get_column(alias).between(start, end))
+        pass
 
 
 class TimeNotBetweenFilter(TimeBetweenFilter):
     def apply(
         self, query: T_SQLALCHEMY_QUERY, value: t.Any, alias: t.Any = None
     ) -> t.Any:
-        start, end = value
-        return query.filter(not_(self.get_column(alias).between(start, end)))
+        pass
 
     def operation(self) -> T_TRANSLATABLE:
         return lazy_gettext("not between")
@@ -464,23 +452,7 @@ class ChoiceTypeEqualFilter(FilterEqual):
     def apply(
         self, query: T_SQLALCHEMY_QUERY, user_query: str, alias: t.Any = None
     ) -> T_SQLALCHEMY_QUERY:
-        column = self.get_column(alias)
-        choice_type = None
-        # loop through choice 'values' to try and find an exact match
-        if isinstance(column.type.choices, enum.EnumMeta):  # type: ignore[union-attr]
-            for choice in column.type.choices:  # type: enum.Enum  # type: ignore[union-attr]
-                if choice.name == user_query:
-                    choice_type = choice.value
-                    break
-        else:
-            for type, value in column.type.choices:  # type: ignore[union-attr]
-                if value == user_query:
-                    choice_type = type
-                    break
-        if choice_type:
-            return query.filter(column == choice_type)
-        else:
-            return query.filter(column.in_([]))
+        pass
 
 
 class ChoiceTypeNotEqualFilter(FilterNotEqual):
@@ -496,24 +468,7 @@ class ChoiceTypeNotEqualFilter(FilterNotEqual):
     def apply(
         self, query: T_SQLALCHEMY_QUERY, user_query: str, alias: t.Any = None
     ) -> T_SQLALCHEMY_QUERY:
-        column = self.get_column(alias)
-        choice_type = None
-        # loop through choice 'values' to try and find an exact match
-        if isinstance(column.type.choices, enum.EnumMeta):  # type: ignore[union-attr]
-            for choice in column.type.choices:  # type: enum.Enum # type: ignore[union-attr]
-                if choice.name == user_query:
-                    choice_type = choice.value
-                    break
-        else:
-            for type, value in column.type.choices:  # type: ignore[union-attr]
-                if value == user_query:
-                    choice_type = type
-                    break
-        if choice_type:
-            # != can exclude NULL values, so "or_ == None" needed to be added
-            return query.filter(or_(column != choice_type, column == None))  # noqa: E711
-        else:
-            return query
+        pass
 
 
 class ChoiceTypeLikeFilter(FilterLike):
@@ -529,22 +484,7 @@ class ChoiceTypeLikeFilter(FilterLike):
     def apply(
         self, query: T_SQLALCHEMY_QUERY, user_query: str, alias: t.Any = None
     ) -> T_SQLALCHEMY_QUERY:
-        column = self.get_column(alias)
-        choice_types = []
-        if user_query:
-            # loop through choice 'values' looking for matches
-            if isinstance(column.type.choices, enum.EnumMeta):  # type: ignore[union-attr]
-                for choice in column.type.choices:  # type: enum.Enum  # type: ignore[union-attr]
-                    if user_query.lower() in choice.name.lower():
-                        choice_types.append(choice.value)
-            else:
-                for type, value in column.type.choices:  # type: ignore[union-attr]
-                    if user_query.lower() in value.lower():
-                        choice_types.append(type)
-        if choice_types:
-            return query.filter(column.in_(choice_types))
-        else:
-            return query
+        pass
 
 
 class ChoiceTypeNotLikeFilter(FilterNotLike):
@@ -560,23 +500,7 @@ class ChoiceTypeNotLikeFilter(FilterNotLike):
     def apply(
         self, query: T_SQLALCHEMY_QUERY, user_query: str, alias: t.Any = None
     ) -> T_SQLALCHEMY_QUERY:
-        column = self.get_column(alias)
-        choice_types = []
-        if user_query:
-            # loop through choice 'values' looking for matches
-            if isinstance(column.type.choices, enum.EnumMeta):  # type: ignore[union-attr]
-                for choice in column.type.choices:  # type: enum.Enum  # type: ignore[union-attr]
-                    if user_query.lower() in choice.name.lower():
-                        choice_types.append(choice.value)
-            else:
-                for type, value in column.type.choices:  # type: ignore[union-attr]
-                    if user_query.lower() in value.lower():
-                        choice_types.append(type)
-        if choice_types:
-            # != can exclude NULL values, so "or_ == None" needed to be added
-            return query.filter(or_(column.notin_(choice_types), column == None))  # noqa: E711
-        else:
-            return query
+        pass
 
 
 class UuidFilterEqual(FilterEqual, filters.BaseUuidFilter):
@@ -713,19 +637,19 @@ class FilterConverter(filters.BaseFilterConverter):
     def conv_string(
         self, column: T_SQLALCHEMY_COLUMN, name: str, **kwargs: t.Any
     ) -> list[BaseSQLAFilter]:
-        return [f(column, name, **kwargs) for f in self.strings]
+        pass
 
     @filters.convert("UUIDType", "ColorType", "TimezoneType", "CurrencyType")
     def conv_string_keys(
         self, column: T_SQLALCHEMY_COLUMN, name: str, **kwargs: t.Any
     ) -> list[BaseSQLAFilter]:
-        return [f(column, name, **kwargs) for f in self.string_key_filters]
+        pass
 
     @filters.convert("boolean", "tinyint")
     def conv_bool(
         self, column: T_SQLALCHEMY_COLUMN, name: str, **kwargs: t.Any
     ) -> list[BaseSQLAFilter]:
-        return [f(column, name, **kwargs) for f in self.bool_filters]
+        pass
 
     @filters.convert(
         "int",
@@ -739,7 +663,7 @@ class FilterConverter(filters.BaseFilterConverter):
     def conv_int(
         self, column: T_SQLALCHEMY_COLUMN, name: str, **kwargs: t.Any
     ) -> list[BaseSQLAFilter]:
-        return [f(column, name, **kwargs) for f in self.int_filters]
+        pass
 
     @filters.convert(
         "float", "real", "decimal", "numeric", "double_precision", "double"
@@ -747,37 +671,37 @@ class FilterConverter(filters.BaseFilterConverter):
     def conv_float(
         self, column: T_SQLALCHEMY_COLUMN, name: str, **kwargs: t.Any
     ) -> list[BaseSQLAFilter]:
-        return [f(column, name, **kwargs) for f in self.float_filters]
+        pass
 
     @filters.convert("date")
     def conv_date(
         self, column: T_SQLALCHEMY_COLUMN, name: str, **kwargs: t.Any
     ) -> list[BaseSQLAFilter]:
-        return [f(column, name, **kwargs) for f in self.date_filters]
+        pass
 
     @filters.convert("datetime", "datetime2", "timestamp", "smalldatetime")
     def conv_datetime(
         self, column: T_SQLALCHEMY_COLUMN, name: str, **kwargs: t.Any
     ) -> list[BaseSQLAFilter]:
-        return [f(column, name, **kwargs) for f in self.datetime_filters]
+        pass
 
     @filters.convert("time")
     def conv_time(
         self, column: T_SQLALCHEMY_COLUMN, name: str, **kwargs: t.Any
     ) -> list[BaseSQLAFilter]:
-        return [f(column, name, **kwargs) for f in self.time_filters]
+        pass
 
     @filters.convert("ChoiceType")
     def conv_sqla_utils_choice(
         self, column: T_SQLALCHEMY_COLUMN, name: str, **kwargs: t.Any
     ) -> list[BaseSQLAFilter]:
-        return [f(column, name, **kwargs) for f in self.choice_type_filters]
+        pass
 
     @filters.convert("ArrowType")
     def conv_sqla_utils_arrow(
         self, column: T_SQLALCHEMY_COLUMN, name: str, **kwargs: t.Any
     ) -> list[BaseSQLAFilter]:
-        return [f(column, name, **kwargs) for f in self.arrow_type_filters]
+        pass
 
     @filters.convert("enum")
     def conv_enum(
@@ -787,13 +711,10 @@ class FilterConverter(filters.BaseFilterConverter):
         options: T_OPTIONS = None,
         **kwargs: t.Any,
     ) -> list[BaseSQLAFilter]:
-        if not options:
-            options = [(v, v) for v in column.type.enums]  # type: ignore[attr-defined]
-
-        return [f(column, name, options, **kwargs) for f in self.enum]
+        pass
 
     @filters.convert("uuid")
     def conv_uuid(
         self, column: T_SQLALCHEMY_COLUMN, name: str, **kwargs: t.Any
     ) -> list[BaseSQLAFilter]:
-        return [f(column, name, **kwargs) for f in self.uuid_filters]
+        pass

@@ -82,11 +82,8 @@ class SecureForm(BaseForm):
 
         @property
         def csrf_secret(self) -> bytes | str | None:
-            secret = current_app.secret_key or self._csrf_secret
-            if isinstance(secret, text_type):
-                secret = secret.encode("utf-8")
-            return secret
+            pass
 
         @property
         def csrf_context(self) -> t.Any:
-            return session
+            pass

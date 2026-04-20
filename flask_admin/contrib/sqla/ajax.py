@@ -78,46 +78,18 @@ class QueryAjaxModelLoader(AjaxModelLoader):
         return remote_fields
 
     def format(self, model: T_SQLALCHEMY_MODEL | None) -> tuple[t.Any, str] | None:
-        if not model:
-            return None
-
-        return getattr(model, self.pk), as_unicode(model)
+        pass
 
     def get_query(self) -> T_SQLALCHEMY_QUERY:
-        session = _get_deprecated_session(self.session)
-        return session.query(self.model)
+        pass
 
     def get_one(self, pk: t.Any) -> t.Any:
-        session = _get_deprecated_session(self.session)
-        # prevent autoflush from occuring during populate_obj
-        with session.no_autoflush:
-            return session.get(self.model, pk)
+        pass
 
     def get_list(
         self, term: str, offset: int = 0, limit: int = DEFAULT_PAGE_SIZE
     ) -> t.Any:
-        query = self.get_query()
-
-        # no type casting to string if a ColumnAssociationProxyInstance is given
-        filters: t.Any = (
-            field.ilike(f"%{term}%")
-            if is_association_proxy(field)
-            else cast(field, String).ilike(f"%{term}%")
-            for field in self._cached_fields
-        )
-        query = query.filter(or_(*filters))
-
-        if self.filters:
-            filters = [
-                text(f"{self.model.__tablename__.lower()}.{value}")
-                for value in self.filters
-            ]
-            query = query.filter(and_(*filters))
-
-        if self.order_by:
-            query = query.order_by(self.order_by)
-
-        return query.offset(offset).limit(limit).all()
+        pass
 
 
 def create_ajax_loader(

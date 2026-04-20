@@ -110,15 +110,7 @@ class RedisCli(BaseView):
         :param args:
             Command arguments
         """
-        name = name.lower()  # make commands case-insensitive
-        name = self.remapped_commands.get(name, name)  # Do some remapping
-
-        # Execute command
-        if name not in self.commands:
-            return self._error(gettext("Cli: Invalid command."))
-
-        handler, _ = self.commands[name]
-        return self._result(handler(*args))
+        pass
 
     def _parse_cmd(self, cmd: str) -> tuple[str, ...]:
         """
@@ -127,7 +119,7 @@ class RedisCli(BaseView):
         :param cmd:
             Command to parse
         """
-        return tuple(shlex.split(cmd))
+        pass
 
     def _error(self, msg: str) -> str:
         """
@@ -136,7 +128,7 @@ class RedisCli(BaseView):
         :param msg:
             Message to format
         """
-        return Markup(f'<div class="error">{msg}</div>')
+        pass
 
     def _result(self, result: t.Any) -> str:
         """
@@ -145,31 +137,14 @@ class RedisCli(BaseView):
         :param msg:
             Result to format.
         """
-        return self.render(
-            "admin/rediscli/response.html",
-            type_name=lambda d: type(d).__name__,
-            result=result,
-        )
+        pass
 
     # Commands
     def _cmd_help(self, *args: str) -> TextWrapper:
         """
         Help command implementation.
         """
-        if not args:
-            help = "Usage: help <command>.\nList of supported commands: "
-            help += ", ".join(n for n in sorted(self.commands))
-            return TextWrapper(help)
-
-        cmd = args[0]
-        if cmd not in self.commands:
-            raise CommandError("Invalid command.")
-
-        help = self.commands[cmd][1]
-        if not help:
-            return TextWrapper("Command does not have any help.")
-
-        return TextWrapper(help)
+        pass
 
     # Views
     @expose("/")
@@ -177,25 +152,11 @@ class RedisCli(BaseView):
         """
         Console view.
         """
-        return self.render("admin/rediscli/console.html")
+        pass
 
     @expose("/run/", methods=("POST",))
     def execute_view(self) -> str:
         """
         AJAX API.
         """
-        try:
-            cmd = request.form.get("cmd")
-            if not cmd:
-                return self._error("Cli: Empty command.")
-
-            parts = self._parse_cmd(cmd)
-            if not parts:
-                return self._error("Cli: Failed to parse command.")
-
-            return self._execute_command(parts[0], parts[1:])
-        except CommandError as err:
-            return self._error(f"Cli: {err}")
-        except Exception as ex:
-            log.exception(ex)
-            return self._error(f"Cli: {ex}")
+        pass

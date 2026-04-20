@@ -63,12 +63,7 @@ class MongoFileField(fields.FileField):
         data: t.Any = unset_value,
         extra_filters: t.Sequence[t.Callable[[t.Any], t.Any]] | None = None,
     ) -> None:
-        if formdata:
-            marker = f"_{self.name}-delete"
-            if marker in formdata:
-                self._should_delete = True
-
-        return super().process(formdata, data, extra_filters)
+        pass
 
     def populate_obj(self, obj, name):
         field = getattr(obj, name, None)

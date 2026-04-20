@@ -43,10 +43,7 @@ def expose(
     """
 
     def wrap(f: AdminViewMeta) -> AdminViewMeta:
-        if not hasattr(f, "_urls"):
-            f._urls = []
-        f._urls.append((url, methods))  # type: ignore[arg-type]
-        return f
+        pass
 
     return wrap
 
@@ -63,12 +60,7 @@ def expose_plugview(url: str = "/") -> t.Callable[[t.Any], t.Any]:
     """
 
     def wrap(v: View | MethodView) -> t.Any:
-        handler = expose(url, v.methods)
-
-        if hasattr(v, "as_view"):
-            return handler(v.as_view(v.__name__))  # type:ignore[union-attr]
-        else:
-            return handler(v)
+        pass
 
     return wrap
 
@@ -82,14 +74,7 @@ def _wrap_view(f: t.Callable[..., t.Any]) -> t.Callable[..., t.Any]:
     @wraps(f)
     def inner(self: t.Any, *args: t.Any, **kwargs: t.Any) -> t.Any:
         # Store current admin view
-        h.set_current_view(self)
-
-        # Check if administrative piece is accessible
-        abort = self._handle_view(f.__name__, **kwargs)
-        if abort is not None:
-            return abort
-
-        return self._run_view(current_app.ensure_sync(f), *args, **kwargs)
+        pass
 
     inner._wrapped = True  # type:ignore[attr-defined]
 
@@ -187,12 +172,7 @@ class BaseView(BaseViewClass, metaclass=AdminViewMeta):
                     self._template_args['code'] = '12345'
                     super(MyAdmin, self).index()
         """
-        args = getattr(g, "_admin_template_args", None)
-
-        if args is None:
-            args = g._admin_template_args = dict()
-
-        return args
+        pass
 
     def __init__(
         self,
@@ -392,7 +372,7 @@ class BaseView(BaseViewClass, metaclass=AdminViewMeta):
         Please note that item should be both visible and accessible to be displayed in
         menu.
         """
-        return True
+        pass
 
     def is_accessible(self) -> bool:
         """
@@ -464,10 +444,7 @@ class BaseView(BaseViewClass, metaclass=AdminViewMeta):
 
     @property
     def _debug(self) -> bool:
-        if not self.admin or not self.admin.app:
-            return False
-
-        return self.admin.app.debug
+        pass
 
 
 class AdminIndexView(BaseView):
@@ -709,8 +686,7 @@ class Admin:
         :param args:
             Argument list including the views to add.
         """
-        for view in args:
-            self.add_view(view)
+        pass
 
     def add_category(
         self,
@@ -731,17 +707,7 @@ class Admin:
         :param icon_value:
             The icon value for the new menu category.
         """
-        cat_text = as_unicode(name)
-
-        category = self.get_category_menu_item(name)
-        if category:
-            return
-
-        category = MenuCategory(
-            name, class_name=class_name, icon_type=icon_type, icon_value=icon_value
-        )
-        self._menu_categories[cat_text] = category
-        self._menu.append(category)
+        pass
 
     def add_sub_category(self, name: str, parent_name: str) -> None:
         """
@@ -788,8 +754,7 @@ class Admin:
         :param args:
             Argument list including the links to add.
         """
-        for link in args:
-            self.add_link(link)
+        pass
 
     def add_menu_item(
         self, menu_item: BaseMenu, target_category: str | None = None
@@ -825,11 +790,7 @@ class Admin:
     def _add_menu_item(
         self, menu_item: BaseMenu, target_category: str | None = None
     ) -> None:
-        warnings.warn(
-            "Admin._add_menu_item is obsolete - use Admin.add_menu_item instead.",
-            stacklevel=1,
-        )
-        return self.add_menu_item(menu_item, target_category)
+        pass
 
     def _add_view_to_menu(self, view: BaseView) -> None:
         """
@@ -899,10 +860,10 @@ class Admin:
         """
         Return the menu hierarchy.
         """
-        return self._menu
+        pass
 
     def menu_links(self) -> list[MenuLink]:
         """
         Return menu links.
         """
-        return self._menu_links
+        pass

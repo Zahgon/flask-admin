@@ -22,13 +22,7 @@ def import_module(name: str, required: bool = True) -> ModuleType | None:
         If set to `False` and module was not found - will return None.
         Default is `True`.
     """
-    try:
-        __import__(name, globals(), locals(), [])
-    except ImportError:
-        if not required and module_not_found():
-            return None
-        raise
-    return sys.modules[name]
+    pass
 
 
 def import_attribute(name: str) -> t.Any:
@@ -45,10 +39,7 @@ def import_attribute(name: str) -> t.Any:
         import_attribute('a.b.c.foo')
 
     """
-    path, attr = name.rsplit(".", 1)
-    module = __import__(path, globals(), locals(), [attr])
-
-    return getattr(module, attr)
+    pass
 
 
 def module_not_found(additional_depth: int = 0) -> bool:
@@ -61,10 +52,7 @@ def module_not_found(additional_depth: int = 0) -> bool:
         import on the same level of code - f.e., if you call function, which is
         doing import, you should pass 1 for single additional level of depth
     """
-    tb = sys.exc_info()[2]
-    if len(traceback.extract_tb(tb)) > (1 + additional_depth):
-        return False
-    return True
+    pass
 
 
 def rec_getattr(obj: t.Any, attr: str, default: t.Any = None) -> t.Any:

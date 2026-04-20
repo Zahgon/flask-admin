@@ -106,31 +106,10 @@ class TimeField(fields.Field):
         self.default_format = default_format or "%H:%M:%S"
 
     def _value(self) -> str:
-        if self.raw_data:
-            return " ".join(self.raw_data)
-        elif self.data is not None:
-            return self.data.strftime(self.default_format)
-        else:
-            return ""
+        pass
 
     def process_formdata(self, valuelist: t.Iterable[str]) -> None:
-        if valuelist:
-            date_str = " ".join(valuelist)
-
-            if date_str.strip():
-                for format in self.formats:
-                    try:
-                        timetuple = time.strptime(date_str, format)
-                        self.data = datetime.time(
-                            timetuple.tm_hour, timetuple.tm_min, timetuple.tm_sec
-                        )
-                        return
-                    except ValueError:
-                        pass
-
-                raise ValueError(gettext("Invalid time format"))
-            else:
-                self.data = None
+        pass
 
 
 class Select2Field(fields.SelectField):
@@ -164,49 +143,16 @@ class Select2Field(fields.SelectField):
         self.blank_text = blank_text or " "
 
     def iter_choices(self) -> t.Iterator[T_ITER_CHOICES]:  # type: ignore[override]
-        if self.allow_blank:
-            yield _iter_choices_wtforms_compat(
-                "__None", self.blank_text, self.data is None
-            )
-
-        for choice in self.choices:
-            if isinstance(choice, tuple):
-                yield _iter_choices_wtforms_compat(
-                    choice[0], choice[1], self.coerce(choice[0]) == self.data
-                )
-            else:
-                yield _iter_choices_wtforms_compat(
-                    choice.value,  # type: ignore[attr-defined]
-                    choice.name,  # type: ignore[attr-defined]
-                    self.coerce(choice.value) == self.data,  # type: ignore[attr-defined]
-                )
+        pass
 
     def process_data(self, value: t.Any) -> None:
-        if value is None:
-            self.data = None
-        else:
-            try:
-                self.data = self.coerce(value)
-            except (ValueError, TypeError):
-                self.data = None
+        pass
 
     def process_formdata(self, valuelist: t.Sequence[str] | None) -> None:
-        if valuelist:
-            if valuelist[0] == "__None":
-                self.data = None
-            else:
-                try:
-                    self.data = self.coerce(valuelist[0])
-                except ValueError as err:
-                    raise ValueError(
-                        self.gettext("Invalid Choice: could not coerce")
-                    ) from err
+        pass
 
     def pre_validate(self, form: BaseForm) -> None:
-        if self.allow_blank and self.data is None:
-            return
-
-        super().pre_validate(form)
+        pass
 
 
 class Select2TagsField(fields.StringField):
@@ -243,49 +189,15 @@ class Select2TagsField(fields.StringField):
         super().__init__(label, validators, **kwargs)
 
     def process_formdata(self, valuelist: t.Sequence[str] | None = None) -> None:
-        if valuelist:
-            entrylist = valuelist[0]
-            if self.allow_duplicates and entrylist.endswith(" "):
-                # This means this is an allowed duplicate (see form.js,
-                # `createSearchChoice`), so its ID was modified. Hence, we need to
-                # restore the original IDs.
-                entrylist = re.sub(self._strip_regex, "\\1", entrylist)
-            if self.save_as_list:
-                self.data = [  # type: ignore[assignment]
-                    self.coerce(v.strip()) for v in entrylist.split(",") if v.strip()
-                ]
-            else:
-                self.data = self.coerce(entrylist)
+        pass
 
     def _value(self) -> str:
-        if isinstance(self.data, list | tuple):
-            return ",".join(as_unicode(v) for v in self.data)
-        elif self.data:
-            return as_unicode(self.data)
-        else:
-            return ""
+        pass
 
 
 class JSONField(fields.TextAreaField):
     def _value(self) -> str:
-        if self.raw_data:
-            return self.raw_data[0]
-        elif self.data:
-            # prevent utf8 characters from being converted to ascii
-            return as_unicode(json.dumps(self.data, ensure_ascii=False))
-        else:
-            return "{}"
+        pass
 
     def process_formdata(self, valuelist: t.Sequence[str] | None) -> None:
-        if valuelist:
-            value = valuelist[0]
-
-            # allow saving blank field as None
-            if not value:
-                self.data = None
-                return
-
-            try:
-                self.data = json.loads(valuelist[0])
-            except ValueError as err:
-                raise ValueError(self.gettext("Invalid JSON")) from err
+        pass

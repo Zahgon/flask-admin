@@ -41,7 +41,7 @@ class BasePeeweeFilter(filters.BaseFilter):
 # Common filters
 class FilterEqual(BasePeeweeFilter):
     def apply(self, query: t.Any, value: t.Any) -> t.Any:
-        return query.filter(self.column == value)
+        pass
 
     def operation(self) -> T_TRANSLATABLE:
         return lazy_gettext("equals")
@@ -49,7 +49,7 @@ class FilterEqual(BasePeeweeFilter):
 
 class FilterNotEqual(BasePeeweeFilter):
     def apply(self, query: t.Any, value: t.Any) -> t.Any:
-        return query.filter(self.column != value)
+        pass
 
     def operation(self) -> T_TRANSLATABLE:
         return lazy_gettext("not equal")
@@ -57,8 +57,7 @@ class FilterNotEqual(BasePeeweeFilter):
 
 class FilterLike(BasePeeweeFilter):
     def apply(self, query: t.Any, value: t.Any) -> t.Any:
-        term = parse_like_term(value)
-        return query.filter(self.column**term)
+        pass
 
     def operation(self) -> T_TRANSLATABLE:
         return lazy_gettext("contains")
@@ -66,8 +65,7 @@ class FilterLike(BasePeeweeFilter):
 
 class FilterNotLike(BasePeeweeFilter):
     def apply(self, query: t.Any, value: t.Any) -> t.Any:
-        term = parse_like_term(value)
-        return query.filter(~(self.column**term))
+        pass
 
     def operation(self) -> T_TRANSLATABLE:
         return lazy_gettext("not contains")
@@ -75,7 +73,7 @@ class FilterNotLike(BasePeeweeFilter):
 
 class FilterGreater(BasePeeweeFilter):
     def apply(self, query: t.Any, value: t.Any) -> t.Any:
-        return query.filter(self.column > value)
+        pass
 
     def operation(self) -> T_TRANSLATABLE:
         return lazy_gettext("greater than")
@@ -83,7 +81,7 @@ class FilterGreater(BasePeeweeFilter):
 
 class FilterSmaller(BasePeeweeFilter):
     def apply(self, query: t.Any, value: t.Any) -> t.Any:
-        return query.filter(self.column < value)
+        pass
 
     def operation(self) -> T_TRANSLATABLE:
         return lazy_gettext("smaller than")
@@ -91,10 +89,7 @@ class FilterSmaller(BasePeeweeFilter):
 
 class FilterEmpty(BasePeeweeFilter, filters.BaseBooleanFilter):
     def apply(self, query: t.Any, value: t.Any) -> t.Any:
-        if value == "1":
-            return query.filter(self.column >> None)
-        else:
-            return query.filter(~(self.column >> None))
+        pass
 
     def operation(self) -> T_TRANSLATABLE:
         return lazy_gettext("empty")
@@ -114,7 +109,7 @@ class FilterInList(BasePeeweeFilter):
         return [v.strip() for v in value.split(",") if v.strip()]
 
     def apply(self, query: t.Any, value: t.Any) -> t.Any:
-        return query.filter(self.column << (value or [None]))
+        pass
 
     def operation(self) -> T_TRANSLATABLE:
         return lazy_gettext("in list")
@@ -123,7 +118,7 @@ class FilterInList(BasePeeweeFilter):
 class FilterNotInList(FilterInList):
     def apply(self, query: t.Any, value: t.Any) -> t.Any:
         # NOT IN can exclude NULL values, so "or_ == None" needed to be added
-        return query.filter(~(self.column << (value or [None])) | (self.column >> None))
+        pass
 
     def operation(self) -> T_TRANSLATABLE:
         return lazy_gettext("not in list")
@@ -215,14 +210,12 @@ class DateBetweenFilter(BasePeeweeFilter, filters.BaseDateBetweenFilter):
         super().__init__(column, name, options, data_type="daterangepicker")
 
     def apply(self, query: t.Any, value: t.Any) -> t.Any:
-        start, end = value
-        return query.filter(self.column.between(start, end))
+        pass
 
 
 class DateNotBetweenFilter(DateBetweenFilter):
     def apply(self, query: t.Any, value: t.Any) -> t.Any:
-        start, end = value
-        return query.filter(~(self.column.between(start, end)))
+        pass
 
     def operation(self) -> T_TRANSLATABLE:
         return lazy_gettext("not between")
@@ -255,14 +248,12 @@ class DateTimeBetweenFilter(BasePeeweeFilter, filters.BaseDateTimeBetweenFilter)
         super().__init__(column, name, options, data_type="datetimerangepicker")
 
     def apply(self, query: t.Any, value: t.Any) -> t.Any:
-        start, end = value
-        return query.filter(self.column.between(start, end))
+        pass
 
 
 class DateTimeNotBetweenFilter(DateTimeBetweenFilter):
     def apply(self, query: t.Any, value: t.Any) -> t.Any:
-        start, end = value
-        return query.filter(~(self.column.between(start, end)))
+        pass
 
     def operation(self) -> T_TRANSLATABLE:
         return lazy_gettext("not between")
@@ -295,14 +286,12 @@ class TimeBetweenFilter(BasePeeweeFilter, filters.BaseTimeBetweenFilter):
         super().__init__(column, name, options, data_type="timerangepicker")
 
     def apply(self, query: t.Any, value: t.Any) -> t.Any:
-        start, end = value
-        return query.filter(self.column.between(start, end))
+        pass
 
 
 class TimeNotBetweenFilter(TimeBetweenFilter):
     def apply(self, query: t.Any, value: t.Any) -> t.Any:
-        start, end = value
-        return query.filter(~(self.column.between(start, end)))
+        pass
 
     def operation(self) -> T_TRANSLATABLE:
         return lazy_gettext("not between")
@@ -376,28 +365,28 @@ class FilterConverter(filters.BaseFilterConverter):
 
     @filters.convert("CharField", "TextField")
     def conv_string(self, column: t.Any, name: str) -> list[BasePeeweeFilter]:
-        return [f(column, name) for f in self.strings]
+        pass
 
     @filters.convert("BooleanField")
     def conv_bool(self, column: t.Any, name: str) -> list[BasePeeweeFilter]:
-        return [f(column, name) for f in self.bool_filters]
+        pass
 
     @filters.convert("IntegerField", "BigIntegerField", "PrimaryKeyField")
     def conv_int(self, column: t.Any, name: str) -> list[BasePeeweeFilter]:
-        return [f(column, name) for f in self.int_filters]
+        pass
 
     @filters.convert("DecimalField", "FloatField", "DoubleField")
     def conv_float(self, column: t.Any, name: str) -> list[BasePeeweeFilter]:
-        return [f(column, name) for f in self.float_filters]
+        pass
 
     @filters.convert("DateField")
     def conv_date(self, column: t.Any, name: str) -> list[BasePeeweeFilter]:
-        return [f(column, name) for f in self.date_filters]
+        pass
 
     @filters.convert("DateTimeField")
     def conv_datetime(self, column: t.Any, name: str) -> list[BasePeeweeFilter]:
-        return [f(column, name) for f in self.datetime_filters]
+        pass
 
     @filters.convert("TimeField")
     def conv_time(self, column: t.Any, name: str) -> list[BasePeeweeFilter]:
-        return [f(column, name) for f in self.time_filters]
+        pass

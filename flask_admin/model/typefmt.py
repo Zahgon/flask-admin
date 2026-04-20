@@ -16,7 +16,7 @@ def null_formatter(view: T_MODEL_VIEW, value: t.Any, name: str) -> str:
     :param value:
         Value to check
     """
-    return Markup("<i>NULL</i>")
+    pass
 
 
 def empty_formatter(view: T_MODEL_VIEW, value: t.Any, name: str) -> str:
@@ -26,7 +26,7 @@ def empty_formatter(view: T_MODEL_VIEW, value: t.Any, name: str) -> str:
     :param value:
         Value to check
     """
-    return ""
+    pass
 
 
 def bool_formatter(view: T_MODEL_VIEW, value: t.Any, name: str) -> str:
@@ -36,13 +36,7 @@ def bool_formatter(view: T_MODEL_VIEW, value: t.Any, name: str) -> str:
     :param value:
         Value to check
     """
-    glyph = "ok-circle" if value else "minus-sign"
-    fa = "fa-check-circle" if value else "fa-minus-circle"
-    label = f'{name}: {"true" if value else "false"}'
-    return Markup(
-        f'<span class="fa {fa} glyphicon glyphicon-{glyph} '
-        f'icon-{glyph}" title="{label}"></span>'
-    )
+    pass
 
 
 def list_formatter(view: T_MODEL_VIEW, values: t.Iterable[t.Any], name: str) -> str:
@@ -62,7 +56,7 @@ def enum_formatter(view: T_MODEL_VIEW, value: Enum, name: str) -> str:
     :param value:
         Value to check
     """
-    return value.name
+    pass
 
 
 def dict_formatter(view: T_MODEL_VIEW, value: t.Any, name: str) -> str:
@@ -73,7 +67,7 @@ def dict_formatter(view: T_MODEL_VIEW, value: t.Any, name: str) -> str:
     :param value:
         Dict to convert to string
     """
-    return json.dumps(value, ensure_ascii=False)
+    pass
 
 
 BASE_FORMATTERS: T_COLUMN_TYPE_FORMATTERS = {

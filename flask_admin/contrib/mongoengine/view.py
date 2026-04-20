@@ -347,7 +347,7 @@ class ModelView(BaseModelView):
         :param model:
             Model instance
         """
-        return model.pk
+        pass
 
     def scaffold_list_columns(self):
         """
@@ -495,33 +495,14 @@ class ModelView(BaseModelView):
         Returns the QuerySet for this view.  By default, it returns all the
         objects for the current model.
         """
-        return self.model.objects
+        pass
 
     def _search(self, query, search_term):
         # TODO: Unfortunately, MongoEngine contains bug which
         # prevents running complex Q queries and, as a result,
         # Flask-Admin does not support per-word searching like
         # in other backends
-        op, term = parse_like_term(search_term)
-
-        criteria = None
-
-        for field in self._search_fields:
-            if type(field) == mongoengine.ReferenceField:
-                import re
-
-                regex = re.compile(".*{term}.*")
-            else:
-                regex = term
-            flt = {f"{field.name}__{op}": regex}
-            q = mongoengine.Q(**flt)
-
-            if criteria is None:
-                criteria = q
-            else:
-                criteria |= q
-
-        return query.filter(criteria)
+        pass
 
     def get_list(  # type: ignore[override]
         self,
@@ -553,46 +534,7 @@ class ModelView(BaseModelView):
             overriden to change the page_size limit. Removing the page_size
             limit requires setting page_size to 0 or False.
         """
-        query = self.get_query()
-
-        # Filters
-        if self._filters:
-            for flt, _flt_name, value in filters:  # type: ignore[union-attr]
-                f = self._filters[flt]
-                query = f.apply(query, f.clean(value))
-
-        # Search
-        if self._search_supported and search:
-            query = self._search(query, search)
-
-        # Get count
-        count = query.count() if not self.simple_list_pager else None
-
-        # Sorting
-        if sort_column:
-            sort_op = "-" if sort_desc else ""
-            query = query.order_by(f"{sort_op}{sort_column}")
-        else:
-            order = self._get_default_order()
-
-            if order:
-                keys = [f"{'-' if desc else ''}{col}" for col, desc in order]
-                query = query.order_by(*keys)
-
-        # Pagination
-        if page_size is None:
-            page_size = self.page_size
-
-        if page_size:
-            query = query.limit(page_size)
-
-        if page and page_size:
-            query = query.skip(page * page_size)
-
-        if execute:
-            query = query.all()
-
-        return count, query
+        pass
 
     def get_one(self, id):
         """
@@ -601,14 +543,7 @@ class ModelView(BaseModelView):
         :param id:
             Model ID
         """
-        try:
-            return self.get_query().filter(pk=id).first()
-        except mongoengine.ValidationError as ex:
-            flash(
-                gettext("Failed to get model. %(error)s", error=format_error(ex)),
-                "error",
-            )
-            return None
+        pass
 
     def create_model(self, form):
         """
@@ -617,26 +552,7 @@ class ModelView(BaseModelView):
         :param form:
             Form instance
         """
-        try:
-            model = self.model()
-            form.populate_obj(model)
-            self._on_model_change(form, model, True)
-            model.save()
-        except Exception as ex:
-            if not self.handle_view_exception(ex):
-                flash(
-                    gettext(
-                        "Failed to create record. %(error)s", error=format_error(ex)
-                    ),
-                    "error",
-                )
-                log.exception("Failed to create record.")
-
-            return False
-        else:
-            self.after_model_change(form, model, True)
-
-        return model
+        pass
 
     def update_model(self, form, model):
         """
@@ -647,25 +563,7 @@ class ModelView(BaseModelView):
         :param model:
             Model instance to update
         """
-        try:
-            form.populate_obj(model)
-            self._on_model_change(form, model, False)
-            model.save()
-        except Exception as ex:
-            if not self.handle_view_exception(ex):
-                flash(
-                    gettext(
-                        "Failed to update record. %(error)s", error=format_error(ex)
-                    ),
-                    "error",
-                )
-                log.exception("Failed to update record.")
-
-            return False
-        else:
-            self.after_model_change(form, model, False)
-
-        return True
+        pass
 
     def delete_model(self, model):
         """
@@ -674,54 +572,17 @@ class ModelView(BaseModelView):
         :param model:
             Model instance
         """
-        try:
-            self.on_model_delete(model)
-            model.delete()
-        except Exception as ex:
-            if not self.handle_view_exception(ex):
-                flash(
-                    gettext(
-                        "Failed to delete record. %(error)s", error=format_error(ex)
-                    ),
-                    "error",
-                )
-                log.exception("Failed to delete record.")
-
-            return False
-        else:
-            self.after_model_delete(model)
-
-        return True
+        pass
 
     # FileField access API
     @expose("/api/file/")
     def api_file_view(self):
-        pk = request.args.get("id")
-        coll = request.args.get("coll")
-        db = request.args.get("db", "default")
-
-        if not pk or not coll or not db:
-            abort(404)
-
-        fs = gridfs.GridFS(get_db(db), coll)
-
-        data = fs.get(self.object_id_converter(pk))
-        if not data:
-            abort(404)
-
-        return Response(
-            data.read(),
-            content_type=data.content_type,
-            headers={"Content-Length": data.length},  # type: ignore[arg-type]
-        )
+        pass
 
     # Default model actions
     def is_action_allowed(self, name):
         # Check delete action permission
-        if name == "delete" and not self.can_delete:
-            return False
-
-        return super().is_action_allowed(name)
+        pass
 
     @action(
         "delete",
@@ -729,25 +590,4 @@ class ModelView(BaseModelView):
         lazy_gettext("Are you sure you want to delete selected records?"),
     )
     def action_delete(self, ids):
-        try:
-            count = 0
-
-            all_ids = [self.object_id_converter(pk) for pk in ids]
-            for obj in self.get_query().in_bulk(all_ids).values():
-                count += self.delete_model(obj)
-
-            flash(
-                ngettext(
-                    "Record was successfully deleted.",
-                    "%(count)s records were successfully deleted.",
-                    count,
-                    count=count,
-                ),
-                "success",
-            )
-        except Exception as ex:
-            if not self.handle_view_exception(ex):
-                flash(
-                    gettext("Failed to delete records. %(error)s", error=str(ex)),
-                    "error",
-                )
+        pass

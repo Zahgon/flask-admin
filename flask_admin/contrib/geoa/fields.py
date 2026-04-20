@@ -38,34 +38,7 @@ class GeoJSONField(JSONField):
         self.session = session
 
     def _value(self):
-        if self.raw_data:
-            return self.raw_data[0]
-        if type(self.data) is geoalchemy2.elements.WKBElement:  # type: ignore[comparison-overlap]
-            session = _get_deprecated_session(self.session)
-
-            if self.srid == -1:
-                return session.scalar(  # pyright: ignore[reportOptionalMemberAccess]
-                    func.ST_AsGeoJSON(self.data)
-                )
-            else:
-                return session.scalar(  # pyright: ignore[reportOptionalMemberAccess]
-                    func.ST_AsGeoJSON(func.ST_Transform(self.data, self.web_srid))
-                )
-        else:
-            return ""
+        pass
 
     def process_formdata(self, valuelist):
-        super().process_formdata(valuelist)
-        if str(self.data) == "":
-            self.data = None
-        if self.data is not None:
-            session = _get_deprecated_session(self.session)
-            web_shape = session.scalar(  # type: ignore[union-attr]
-                func.ST_AsText(
-                    func.ST_Transform(
-                        func.ST_GeomFromText(shape(self.data).wkt, self.web_srid),  # type: ignore[arg-type]
-                        self.transform_srid,
-                    )
-                )
-            )
-            self.data = "SRID=" + str(self.srid) + ";" + str(web_shape)
+        pass

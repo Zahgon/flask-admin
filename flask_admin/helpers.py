@@ -65,12 +65,7 @@ def is_required_form_field(field: Field) -> bool:
     :param field:
         WTForms field to check
     """
-    from flask_admin.form.validators import FieldListInputRequired
-
-    for validator in field.validators:
-        if isinstance(validator, DataRequired | InputRequired | FieldListInputRequired):
-            return True
-    return False
+    pass
 
 
 def is_form_submitted() -> bool:
@@ -109,12 +104,7 @@ def is_field_error(errors: list[t.Any] | tuple[t.Any, ...] | None) -> bool:
     :param errors:
         Errors list.
     """
-    if isinstance(errors, list | tuple):
-        for e in errors:
-            if isinstance(e, string_types):
-                return True
-
-    return False
+    pass
 
 
 def flash_errors(form: BaseForm, message: str) -> None:
@@ -130,14 +120,14 @@ def resolve_ctx(context: Context) -> None:
     """
     Resolve current Jinja2 context and store it for general consumption.
     """
-    g._admin_render_ctx = context
+    pass
 
 
 def get_render_ctx() -> Context | None:
     """
     Get view template context.
     """
-    return getattr(g, "_admin_render_ctx", None)
+    pass
 
 
 def prettify_class_name(name: str) -> str:

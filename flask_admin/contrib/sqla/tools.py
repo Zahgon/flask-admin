@@ -115,16 +115,7 @@ def tuple_operator_in(
 
     The returning operator can be used within a filter(), as it is just an or_ operator
     """
-    ands = []
-    for id in ids:
-        k = []
-        for i in range(len(model_pk)):
-            k.append(eq(model_pk[i], id[i]))
-        ands.append(and_(*k))
-    if len(ands) >= 1:
-        return or_(*ands)
-    else:
-        return None
+    pass
 
 
 def get_query_for_ids(
@@ -136,33 +127,7 @@ def get_query_for_ids(
     Unfortunately, it is not possible to use `in_` filter if model has more than one
     primary key.
     """
-    if has_multiple_pks(model):
-        # Decode keys to tuples
-        decoded_ids = [iterdecode(v) for v in ids]
-
-        # Get model primary key property references
-        model_pk = [getattr(model, name) for name in get_primary_key(model)]
-
-        try:
-            query = modelquery.filter(tuple_(*model_pk).in_(decoded_ids))
-            # Only the execution of the query will tell us, if the tuple_
-            # operator really works
-            query.all()
-        except DBAPIError:
-            query = modelquery.filter(
-                tuple_operator_in(
-                    model_pk,
-                    decoded_ids,  # type: ignore[arg-type]
-                )
-            )
-    else:
-        model_pk = getattr(
-            model,
-            get_primary_key(model),  # type: ignore[arg-type]
-        )
-        query = modelquery.filter(model_pk.in_(ids))
-
-    return query
+    pass
 
 
 def get_columns_for_field(

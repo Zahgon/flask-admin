@@ -65,7 +65,7 @@ class InlineModelFormList(InlineFieldList):
         super().__init__(self.form_field_type(form, self._pk), **kwargs)
 
     def display_row_controls(self, field: InlineModelFormField) -> bool:
-        return field.get_pk() is not None
+        pass
 
     """ bryhoyt removed def process() entirely, because I believe it was buggy
         (but worked because another part of the code had a complimentary bug)
@@ -146,43 +146,32 @@ class CustomModelConverter(ModelConverter):  # type: ignore[misc]
     def handle_foreign_key(
         self, model: t.Any, field: t.Any, **kwargs: t.Any
     ) -> tuple[str, AjaxSelectField] | None:
-        loader = getattr(self.view, "_form_ajax_refs", {}).get(field.name)
-
-        if loader:
-            if field.null:
-                kwargs["allow_blank"] = True
-
-            return field.name, AjaxSelectField(loader, **kwargs)
-
-        return super().handle_foreign_key(model, field, **kwargs)
+        pass
 
     def handle_pk(
         self, model: t.Any, field: Field, **kwargs: t.Any
     ) -> tuple[str, fields.HiddenField]:
-        kwargs["validators"] = []
-        return field.name, fields.HiddenField(**kwargs)
+        pass
 
     def handle_date(
         self, model: t.Any, field: Field, **kwargs: t.Any
     ) -> tuple[str, fields.DateField]:
-        kwargs["widget"] = form.DatePickerWidget()
-        return field.name, fields.DateField(**kwargs)
+        pass
 
     def handle_datetime(
         self, model: t.Any, field: Field, **kwargs: t.Any
     ) -> tuple[str, fields.DateTimeField]:
-        kwargs["widget"] = form.DateTimePickerWidget()
-        return field.name, fields.DateTimeField(**kwargs)
+        pass
 
     def handle_time(
         self, model: t.Any, field: Field, **kwargs: t.Any
     ) -> tuple[str, form.TimeField]:
-        return field.name, form.TimeField(**kwargs)
+        pass
 
     def handle_json(
         self, model: t.Any, field: Field, **kwargs: t.Any
     ) -> tuple[str, form.JSONField]:
-        return field.name, form.JSONField(**kwargs)
+        pass
 
 
 def get_form(

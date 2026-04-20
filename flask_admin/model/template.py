@@ -19,7 +19,7 @@ class BaseListRowAction:
 
     @pass_context
     def render_ctx(self, context: Context, row_id: str, row: t.Any) -> t.Any:
-        return self.render(context, row_id, row)
+        pass
 
     def _resolve_symbol(self, context: Context, symbol: str) -> t.Any:
         if "." in symbol:
@@ -129,11 +129,6 @@ def macro(name: str) -> t.Callable[[t.Any, Context, T_MODEL_VIEW, T_COLUMN], t.A
     def inner(
         view: t.Any, context: Context, model: T_MODEL_VIEW, column: T_COLUMN
     ) -> t.Any:
-        m = context.resolve(name)
-
-        if not m:
-            return m
-
-        return m(model=model, column=column)
+        pass
 
     return inner

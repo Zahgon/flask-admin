@@ -51,7 +51,7 @@ class InlineFieldList(FieldList):  # type: ignore[type-arg]
         )
 
     def display_row_controls(self, field: "InlineModelFormField") -> bool:
-        return True
+        pass
 
     def process(
         self,
@@ -59,18 +59,7 @@ class InlineFieldList(FieldList):  # type: ignore[type-arg]
         data: UnsetValue | list[t.Any] = unset_value,
         extra_filters: t.Any = None,
     ) -> None:
-        res = super().process(
-            formdata,  # type: ignore[arg-type]
-            data,
-        )
-
-        # Postprocess - contribute flag
-        if formdata:
-            for f in self.entries:
-                key = f"del-{f.id}"
-                f._should_delete = key in formdata
-
-        return res
+        pass
 
     def validate(
         self,
@@ -191,35 +180,21 @@ class AjaxSelectField(SelectFieldBase):
         self.blank_text = blank_text
 
     def _get_data(self) -> t.Any:
-        if self._formdata:
-            model = self.loader.get_one(self._formdata)
-
-            if model is not None:
-                self._set_data(model)
-
-        return self._data
+        pass
 
     def _set_data(self, data: t.Any) -> None:
-        self._data = data
-        self._formdata: str | set[str] | None = None
+        pass
 
     data = property(_get_data, _set_data)
 
     def _format_item(self, item: t.Any) -> tuple[str, str, bool]:
-        value = t.cast(tuple[t.Any, str], self.loader.format(self.data))
-        return (value[0], value[1], True)
+        pass
 
     def process_formdata(self, valuelist: t.Sequence[str | None] | None) -> None:
-        if valuelist:
-            if self.allow_blank and valuelist[0] == "__None":
-                self.data = None
-            else:
-                self._data = None
-                self._formdata = valuelist[0]
+        pass
 
     def pre_validate(self, form: BaseForm) -> None:
-        if not self.allow_blank and self.data is None:
-            raise ValidationError(self.gettext("Not a valid choice"))
+        pass
 
 
 class AjaxSelectMultipleField(AjaxSelectField):
@@ -244,26 +219,10 @@ class AjaxSelectMultipleField(AjaxSelectField):
         self._invalid_formdata = False
 
     def _get_data(self) -> t.Any:
-        formdata = self._formdata
-        if formdata:
-            data = []
-
-            # TODO: Optimize?
-            for item in formdata:
-                model = self.loader.get_one(item) if item else None
-
-                if model:
-                    data.append(model)
-                else:
-                    self._invalid_formdata = True
-
-            self._set_data(data)
-
-        return self._data
+        pass
 
     def _set_data(self, data: t.Any) -> None:
-        self._data = data
-        self._formdata = None
+        pass
 
     data = property(_get_data, _set_data)
 
@@ -271,12 +230,7 @@ class AjaxSelectMultipleField(AjaxSelectField):
         self,
         valuelist: t.Sequence[str],  # type: ignore[override]
     ) -> None:
-        self._formdata = set()
-
-        for field in valuelist:
-            for n in field.split(self.separator):
-                self._formdata.add(n)
+        pass
 
     def pre_validate(self, form: BaseForm) -> None:
-        if self._invalid_formdata:
-            raise ValidationError(self.gettext("Not a valid choice"))
+        pass

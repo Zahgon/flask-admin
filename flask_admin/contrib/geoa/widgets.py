@@ -6,11 +6,11 @@ from wtforms.widgets import TextArea
 
 
 def lat(pt: t.Any) -> t.Any:
-    return getattr(pt, "lat", getattr(pt, "x", pt[0]))
+    pass
 
 
 def lng(pt: t.Any) -> t.Any:
-    return getattr(pt, "lng", getattr(pt, "y", pt[1]))
+    pass
 
 
 class LeafletWidget(TextArea):

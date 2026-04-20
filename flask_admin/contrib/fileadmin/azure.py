@@ -76,14 +76,11 @@ class AzureStorage(BaseFileStorage):
 
     @property
     def _container_client(self) -> ContainerClient:
-        return self._client.get_container_client(self._container_name)
+        pass
 
     @classmethod
     def _get_blob_last_modified(cls, blob: BlobProperties) -> float:
-        last_modified = blob.last_modified
-        tzinfo = last_modified.tzinfo
-        epoch = last_modified - datetime(1970, 1, 1, tzinfo=tzinfo)
-        return epoch.total_seconds()
+        pass
 
     @classmethod
     def _ensure_blob_path(cls, path: str | None) -> str | None:
@@ -96,48 +93,7 @@ class AzureStorage(BaseFileStorage):
     def get_files(
         self, path: str, directory: str | None
     ) -> list[tuple[str, str, bool, int, float]]:
-        if directory and path != directory:
-            path = op.join(path, directory)
-
-        path = self._ensure_blob_path(path)  # type: ignore[assignment]
-        directory = self._ensure_blob_path(directory)
-
-        path_parts = path.split(self.separator) if path else []
-        num_path_parts = len(path_parts)
-
-        folders = set()
-        files = []
-
-        container_client = self._client.get_container_client(self._container_name)
-
-        for blob in container_client.list_blobs(path):
-            blob_path_parts = blob.name.split(self.separator)
-            name = blob_path_parts.pop()
-
-            blob_is_file_at_current_level = blob_path_parts == path_parts
-            blob_is_directory_file = name == self._fakedir
-
-            if blob_is_file_at_current_level and not blob_is_directory_file:
-                rel_path = blob.name
-                is_dir = False
-                size = blob.size
-                last_modified = self._get_blob_last_modified(blob)
-                files.append((name, rel_path, is_dir, size, last_modified))
-            else:
-                next_level_folder = blob_path_parts[: num_path_parts + 1]
-                folder = self.separator.join(next_level_folder)
-                folders.add(folder)
-
-        folders.discard(directory)  # type: ignore[arg-type]
-        for folder in folders:
-            name = folder.split(self.separator)[-1]
-            rel_path = folder
-            is_dir = True
-            size = 0
-            last_modified = 0
-            files.append((name, rel_path, is_dir, size, last_modified))
-
-        return files
+        pass
 
     def is_dir(self, path: str | None) -> bool:
         path = self._ensure_blob_path(path)
@@ -166,15 +122,7 @@ class AzureStorage(BaseFileStorage):
         return ""
 
     def get_breadcrumbs(self, path: str | None) -> list[tuple[str, str]]:
-        path = self._ensure_blob_path(path)
-
-        accumulator = []
-        breadcrumbs = []
-        if path is not None:
-            for folder in path.split(self.separator):
-                accumulator.append(folder)
-                breadcrumbs.append((folder, self.separator.join(accumulator)))
-        return breadcrumbs
+        pass
 
     def send_file(self, file_path: str) -> flask.Response:
         path = self._ensure_blob_path(file_path)
@@ -195,23 +143,13 @@ class AzureStorage(BaseFileStorage):
         )
 
     def read_file(self, path: str | None) -> bytes:
-        path = self._ensure_blob_path(path)
-        if path is None:
-            raise ValueError("No path provided")
-        blob = self._container_client.get_blob_client(path).download_blob()
-        return blob.readall()
+        pass
 
     def write_file(self, path: str | None, content: t.Any) -> None:
-        path = self._ensure_blob_path(path)
-        if path is None:
-            raise ValueError("No path provided")
-        self._container_client.upload_blob(path, content, overwrite=True)
+        pass
 
     def save_file(self, path: str | None, file_data: t.Any) -> None:
-        path = self._ensure_blob_path(path)
-        if path is None:
-            raise ValueError("No path provided")
-        self._container_client.upload_blob(path, file_data.stream)
+        pass
 
     def delete_tree(self, directory: str | None) -> None:
         directory = self._ensure_blob_path(directory)
@@ -235,46 +173,20 @@ class AzureStorage(BaseFileStorage):
         self._container_client.upload_blob(blob, b"")
 
     def _copy_blob(self, src: str, dst: str) -> None:
-        src_blob_client = self._container_client.get_blob_client(src)
-        dst_blob_client = self._container_client.get_blob_client(dst)
-        copy_result = dst_blob_client.start_copy_from_url(src_blob_client.url)
-        if copy_result.get("copy_status") == "success":
-            return
-
-        for _ in range(10):
-            props = dst_blob_client.get_blob_properties()
-            status = props.copy.status
-            if status == "success":
-                return
-            time.sleep(1)
-
-        if status != "success":
-            props = dst_blob_client.get_blob_properties()
-            copy_id = props.copy.id
-            if copy_id is not None:
-                dst_blob_client.abort_copy(copy_id)
-            raise Exception(f"Copy operation failed: {status}")
+        pass
 
     def _rename_file(self, src: str, dst: str) -> None:
-        self._copy_blob(src, dst)
-        self.delete_file(src)
+        pass
 
     def _rename_directory(self, src: str, dst: str) -> None:
-        for blob in self._container_client.list_blobs(src):
-            self._rename_file(blob.name, blob.name.replace(src, dst, 1))
+        pass
 
     def rename_path(
         self,
         src: str,
         dst: str,
     ) -> None:
-        src = t.cast(str, self._ensure_blob_path(src))
-        dst = t.cast(str, self._ensure_blob_path(dst))
-
-        if self.is_dir(src):
-            self._rename_directory(src, dst)
-        else:
-            self._rename_file(src, dst)
+        pass
 
 
 class AzureFileAdmin(BaseFileAdmin):

@@ -122,15 +122,7 @@ class LocalFileStorage(BaseFileStorage):
         the relative path, a flag signifying if it is a directory, the file
         size in bytes and the time last modified in seconds since the epoch
         """
-        items = []
-        for f in os.listdir(directory):
-            fp = op.join(directory, f)
-            rel_path = op.join(path, f)
-            is_dir = self.is_dir(fp)
-            size = op.getsize(fp)
-            last_modified = op.getmtime(fp)
-            items.append((f, rel_path, is_dir, size, last_modified))
-        return items
+        pass
 
     def delete_tree(self, directory: str) -> None:
         """
@@ -154,7 +146,7 @@ class LocalFileStorage(BaseFileStorage):
         """
         Renames `src` to `dst`
         """
-        os.rename(src, dst)
+        pass
 
     def is_dir(self, path: T_PATH_LIKE) -> bool:
         """
@@ -172,15 +164,13 @@ class LocalFileStorage(BaseFileStorage):
         """
         Reads the content of the file located at `file_path`.
         """
-        with open(path, "rb") as f:
-            return f.read()
+        pass
 
     def write_file(self, path: T_PATH_LIKE, content: str) -> int:
         """
         Writes `content` to the file located at `file_path`.
         """
-        with open(path, "w") as f:
-            return f.write(content)
+        pass
 
     def save_file(self, path: str, file_data: FileStorage) -> None:
         """
@@ -191,7 +181,7 @@ class LocalFileStorage(BaseFileStorage):
         :param file_data:
             Werkzeug `FileStorage` object
         """
-        file_data.save(path)
+        pass
 
 
 class BaseFileAdmin(BaseView, ActionsMixin):
@@ -427,7 +417,7 @@ class BaseFileAdmin(BaseView, ActionsMixin):
         Return base URL. Override to customize behavior (per-user
         directories, etc)
         """
-        return self.base_url
+        pass
 
     def get_upload_form(self) -> type[form.BaseForm]:
         """
@@ -435,29 +425,7 @@ class BaseFileAdmin(BaseView, ActionsMixin):
 
         Override to implement customized behavior.
         """
-
-        class UploadForm(self.form_base_class):  # type: ignore[name-defined, misc]
-            """
-            File upload form. Works with FileAdmin instance to check if it
-            is allowed to upload file with given extension.
-            """
-
-            upload = fields.FileField(lazy_gettext("File to upload"))
-
-            def __init__(self, *args: t.Any, **kwargs: t.Any) -> None:
-                super().__init__(*args, **kwargs)
-                self.admin = kwargs["admin"]
-
-            def validate_upload(self, field: Field) -> None:
-                if not self.upload.data:
-                    raise validators.ValidationError(gettext("File required."))
-
-                filename = self.upload.data.filename
-
-                if not self.admin.is_file_allowed(filename):
-                    raise validators.ValidationError(gettext("Invalid file type."))
-
-        return UploadForm
+        pass
 
     def get_edit_form(self) -> type[form.BaseForm]:
         """
@@ -481,11 +449,7 @@ class BaseFileAdmin(BaseView, ActionsMixin):
         """
 
         def validate_name(self: type[form.BaseForm], field: Field) -> None:
-            regexp = re.compile(
-                r"^(?!^(PRN|AUX|CLOCK\$|NUL|CON|COM\d|LPT\d|\..*)(\..+)?$)[^\x00-\x1f\\?*:\";|/]+$"
-            )
-            if not regexp.match(field.data):
-                raise validators.ValidationError(gettext("Invalid name"))
+            pass
 
         class NameForm(self.form_base_class):  # type: ignore[name-defined, misc]
             """
@@ -534,19 +498,7 @@ class BaseFileAdmin(BaseView, ActionsMixin):
 
         Override to implement custom behavior.
         """
-        upload_form_class = self.get_upload_form()
-        if request.form:
-            # Workaround for allowing both CSRF token + FileField to be submitted
-            # https://bitbucket.org/danjac/flask-wtf/issue/12/fieldlist-filefield-does-not-follow
-            formdata = request.form.copy()  # as request.form is immutable
-            formdata.update(request.files)  # type: ignore[arg-type]
-
-            # admin=self allows the form to use self.is_file_allowed
-            return upload_form_class(formdata, admin=self)
-        elif request.files:
-            return upload_form_class(request.files, admin=self)
-        else:
-            return upload_form_class(admin=self)
+        pass
 
     def name_form(self) -> form.BaseForm:
         """
@@ -568,11 +520,7 @@ class BaseFileAdmin(BaseView, ActionsMixin):
 
         Override to implement custom behavior.
         """
-        edit_form_class = self.get_edit_form()
-        if request.form:
-            return edit_form_class(request.form)
-        else:
-            return edit_form_class()
+        pass
 
     def delete_form(self) -> form.BaseForm:
         """
@@ -592,11 +540,7 @@ class BaseFileAdmin(BaseView, ActionsMixin):
 
         Override to implement custom behavior.
         """
-        action_form_class = self.get_action_form()
-        if request.form:
-            return action_form_class(request.form)
-        else:
-            return action_form_class()
+        pass
 
     def is_file_allowed(self, filename: str) -> bool:
         """
@@ -607,15 +551,7 @@ class BaseFileAdmin(BaseView, ActionsMixin):
         :param filename:
             Source file name
         """
-        ext = op.splitext(filename)[1].lower()
-
-        if ext.startswith("."):
-            ext = ext[1:]
-
-        if self.allowed_extensions and ext not in self.allowed_extensions:
-            return False
-
-        return True
+        pass
 
     def is_file_editable(self, filename: str) -> bool:
         """
@@ -626,15 +562,7 @@ class BaseFileAdmin(BaseView, ActionsMixin):
         :param filename:
             Source file name
         """
-        ext = op.splitext(filename)[1].lower()
-
-        if ext.startswith("."):
-            ext = ext[1:]
-
-        if not self.editable_extensions or ext not in self.editable_extensions:
-            return False
-
-        return True
+        pass
 
     def is_in_folder(self, base_path: str, directory: T_PATH_LIKE) -> bool:
         """
@@ -656,7 +584,7 @@ class BaseFileAdmin(BaseView, ActionsMixin):
         :param file_data:
             Werkzeug `FileStorage` object
         """
-        self.storage.save_file(path, file_data)  # type: ignore[union-attr]
+        pass
 
     def validate_form(self, form: form.BaseForm) -> bool:
         """
@@ -697,15 +625,7 @@ class BaseFileAdmin(BaseView, ActionsMixin):
         :param path:
             Static file path
         """
-        if self._on_windows:
-            path = path.replace("\\", "/")
-
-        if self.is_file_editable(path):
-            route = ".edit"
-        else:
-            route = ".download"
-
-        return self.get_url(route, path=path, **kwargs)
+        pass
 
     def _normalize_path(self, path: str | None) -> tuple[str, str, str]:
         """
@@ -737,12 +657,7 @@ class BaseFileAdmin(BaseView, ActionsMixin):
         return base_path, directory, path
 
     def is_action_allowed(self, name: str) -> bool:
-        if name == "delete" and not self.can_delete:
-            return False
-        elif name == "edit" and len(self.editable_extensions) == 0:
-            return False
-
-        return True
+        pass
 
     def on_rename(self, full_path: str, dir_base: T_PATH_LIKE, filename: str) -> None:
         """
@@ -830,7 +745,7 @@ class BaseFileAdmin(BaseView, ActionsMixin):
         :param column: The column to query.
         :return: Whether the column is visible.
         """
-        return column in self.column_list
+        pass
 
     def is_column_sortable(self, column: str) -> bool:
         """
@@ -838,7 +753,7 @@ class BaseFileAdmin(BaseView, ActionsMixin):
         :param column: The column to query.
         :return: Whether the column is sortable.
         """
-        return column in self.column_sortable_list
+        pass
 
     def column_label(self, column: str) -> T_TRANSLATABLE:
         """
@@ -846,7 +761,7 @@ class BaseFileAdmin(BaseView, ActionsMixin):
         :param column: The column to query.
         :return: The column's label.
         """
-        return self.column_labels[column]
+        pass
 
     def timestamp_format(self, timestamp: float) -> str:
         """
@@ -854,45 +769,24 @@ class BaseFileAdmin(BaseView, ActionsMixin):
         :param timestamp: The timestamp to format.
         :return: A formatted date.
         """
-        if timestamp == 0:
-            return ""
-        return datetime.fromtimestamp(timestamp).strftime(self.date_format)
+        pass
 
     def _save_form_files(self, directory: str, path: str, form: t.Any) -> None:
-        filename = self._separator.join(
-            [directory, secure_filename(form.upload.data.filename)]
-        )
-
-        if self.storage.path_exists(filename):  # type: ignore[union-attr]
-            secure_name = self._separator.join(
-                [path, secure_filename(form.upload.data.filename)]
-            )
-            raise Exception(
-                gettext('File "%(name)s" already exists.', name=secure_name)
-            )
-        else:
-            self.save_file(filename, form.upload.data)
-            self.on_file_upload(directory, path, filename)
+        pass
 
     def normpath(self, path):
         return self.storage.normpath(path)  # type: ignore[union-attr]
 
     @property
     def _separator(self) -> str:
-        return self.storage.separator  # type: ignore[union-attr]
+        pass
 
     def _get_breadcrumbs(self, path: str) -> list[tuple[str, str]]:
         """
         Returns a list of tuples with each tuple containing the folder and
         the tree up to that folder when traversing down the `path`
         """
-        accumulator = []
-        breadcrumbs = []
-
-        for n in path.split(self._separator):
-            accumulator.append(n)
-            breadcrumbs.append((n, self._separator.join(accumulator)))
-        return breadcrumbs
+        pass
 
     @expose("/old_index")
     @expose("/old_b/<path:path>")
@@ -911,103 +805,7 @@ class BaseFileAdmin(BaseView, ActionsMixin):
         :param path:
             Optional directory path. If not provided, will use the base directory
         """
-        if self.can_delete:
-            delete_form = self.delete_form()
-        else:
-            delete_form = None
-
-        # Get path and verify if it is valid
-        base_path, directory, path = self._normalize_path(path)
-        if not self.is_accessible_path(path):
-            flash(gettext("Permission denied."), "error")
-            return redirect(self._get_dir_url(".index_view"))
-
-        # Get directory listing
-        items: list[tuple[str, str | None, bool, int, int]] = []
-
-        # Parent directory
-        if directory != base_path:
-            parent_path: str | None = self.normpath(self._separator.join([path, ".."]))
-            if parent_path == ".":
-                parent_path = None
-
-            items.append(("..", parent_path, True, 0, 0))
-
-        for item in self.storage.get_files(path, directory):  # type: ignore[union-attr]
-            file_name, rel_path, is_dir, size, last_modified = item
-            if self.is_accessible_path(rel_path):
-                items.append(item)
-
-        sort_column = (
-            request.args.get("sort", None, type=str) or self.default_sort_column
-        )
-        sort_desc = request.args.get("desc", 0, type=int) or self.default_desc
-
-        if sort_column is None:
-            if self.default_sort_column:
-                sort_column = self.default_sort_column
-            if self.default_desc:
-                sort_desc = self.default_desc
-
-        try:
-            column_index = self.possible_columns.index(sort_column)
-        except ValueError:
-            sort_column = self.default_sort_column
-
-        if sort_column is None:
-            # Sort by name
-            items.sort(key=itemgetter(0))
-            # Sort by type
-            items.sort(key=itemgetter(2), reverse=True)
-            if not self._on_windows:
-                # Sort by modified date
-                items.sort(
-                    key=lambda x: (x[0], x[1], x[2], x[3], utc_fromtimestamp(x[4])),
-                    reverse=True,
-                )
-        else:
-            items.sort(
-                key=itemgetter(column_index),  # type: ignore[call-overload]
-                reverse=sort_desc,
-            )
-
-        # Generate breadcrumbs
-        breadcrumbs = self._get_breadcrumbs(path)
-
-        # Actions
-        actions, actions_confirmation = self.get_actions_list()
-        if actions:
-            action_form = self.action_form()
-        else:
-            action_form = None
-
-        def sort_url(column: str, path: str | None, invert: bool = False) -> str:
-            desc = None
-
-            if not path:
-                path = None
-
-            if invert and not sort_desc:
-                desc = 1
-
-            return self.get_url(".index_view", path=path, sort=column, desc=desc)
-
-        return self.render(
-            self.list_template,
-            dir_path=path,
-            breadcrumbs=breadcrumbs,
-            get_dir_url=self._get_dir_url,
-            get_file_url=self._get_file_url,
-            items=items,
-            actions=actions,
-            actions_confirmation=actions_confirmation,
-            action_form=action_form,
-            delete_form=delete_form,
-            sort_column=sort_column,
-            sort_desc=sort_desc,
-            sort_url=sort_url,
-            timestamp_format=self.timestamp_format,
-        )
+        pass
 
     @expose("/upload/", methods=("GET", "POST"))
     @expose("/upload/<path:path>", methods=("GET", "POST"))
@@ -1018,51 +816,7 @@ class BaseFileAdmin(BaseView, ActionsMixin):
         :param path:
             Optional directory path. If not provided, will use the base directory
         """
-        # Get path and verify if it is valid
-        base_path, directory, path = self._normalize_path(path)
-
-        if not self.can_upload:
-            flash(gettext("File uploading is disabled."), "error")
-            return redirect(self._get_dir_url(".index_view", path))
-
-        if not self.is_accessible_path(path):
-            flash(gettext("Permission denied."), "error")
-            return redirect(self._get_dir_url(".index_view"))
-
-        form = self.upload_form()
-        if self.validate_form(form):
-            try:
-                self._save_form_files(directory, path, form)
-                flash(
-                    gettext(
-                        "Successfully saved file: %(name)s",
-                        name=form.upload.data.filename,  # type: ignore[attr-defined]
-                    ),
-                    "success",
-                )
-                return redirect(self._get_dir_url(".index_view", path))
-            except Exception as ex:
-                flash(
-                    gettext(
-                        "Failed to save file: %(error)s",
-                        error=ex,  # type: ignore[arg-type]
-                    ),
-                    "error",
-                )
-        else:
-            helpers.flash_errors(form, message="Failed to upload file: %(error)s")
-
-        if self.upload_modal and request.args.get("modal"):
-            template = self.upload_modal_template
-        else:
-            template = self.upload_template
-
-        return self.render(
-            template,
-            form=form,
-            header_text=gettext("Upload File"),
-            modal=request.args.get("modal"),
-        )
+        pass
 
     @expose("/download/<path:path>")
     def download(self, path: str | None = None) -> T_RESPONSE:
@@ -1072,18 +826,7 @@ class BaseFileAdmin(BaseView, ActionsMixin):
         :param path:
             File path.
         """
-        if not self.can_download:
-            abort(404)
-
-        base_path, directory, path = self._normalize_path(path)
-
-        # backward compatibility with base_url
-        base_url = self.get_base_url()
-        if base_url:
-            base_url = urljoin(self.get_url(".index_view"), base_url)
-            return redirect(urljoin(quote(base_url), quote(path)))
-
-        return self.storage.send_file(directory)  # type: ignore[union-attr]
+        pass
 
     @expose("/mkdir/", methods=("GET", "POST"))
     @expose("/mkdir/<path:path>", methods=("GET", "POST"))
@@ -1230,175 +973,18 @@ class BaseFileAdmin(BaseView, ActionsMixin):
         """
         Rename view method
         """
-        form = self.name_form()
-
-        path = form.path.data  # type: ignore[attr-defined]
-
-        if request.method == "GET" and hasattr(form, "name"):
-            form.name.data = op.basename(path)
-
-        if path:
-            base_path, full_path, path = self._normalize_path(path)
-
-            return_url = self._get_dir_url(".index_view", op.dirname(path))
-        else:
-            return redirect(self.get_url(".index_view"))
-
-        if not self.can_rename:
-            flash(gettext("Renaming is disabled."), "error")
-            return redirect(return_url)
-
-        if not self.is_accessible_path(path):
-            flash(gettext("Permission denied."), "error")
-            return redirect(self._get_dir_url(".index_view"))
-
-        if not self.storage.path_exists(full_path):  # type: ignore[union-attr]
-            flash(gettext("Path does not exist."), "error")
-            return redirect(return_url)
-
-        if self.validate_form(form):
-            try:
-                dir_base = op.dirname(full_path)
-                filename = secure_filename(form.name.data)  # type: ignore[attr-defined]
-                self.storage.rename_path(  # type: ignore[union-attr]
-                    full_path, self._separator.join([dir_base, filename])
-                )
-                self.on_rename(full_path, dir_base, filename)
-                flash(
-                    gettext(
-                        'Successfully renamed "%(src)s" to "%(dst)s"',
-                        src=op.basename(path),
-                        dst=filename,
-                    ),
-                    "success",
-                )
-            except Exception as ex:
-                flash(
-                    gettext(
-                        "Failed to rename: %(error)s",
-                        error=ex,  # type: ignore[arg-type]
-                    ),
-                    "error",
-                )
-
-            return redirect(return_url)
-        else:
-            helpers.flash_errors(form, message="Failed to rename: %(error)s")
-            if hasattr(form, "name"):
-                form.name.data = op.basename(path)
-
-        if self.rename_modal and request.args.get("modal"):
-            template = self.rename_modal_template
-        else:
-            template = self.rename_template
-
-        return self.render(
-            template,
-            form=form,
-            path=op.dirname(path),
-            name=op.basename(path),
-            dir_url=return_url,
-            header_text=gettext("Rename %(name)s", name=op.basename(path)),
-        )
+        pass
 
     @expose("/edit/", methods=("GET", "POST"))
     def edit(self) -> T_RESPONSE | str:
         """
         Edit view method
         """
-        next_url = None
-
-        path: str | list[str] = request.args.getlist("path")
-        if not path:
-            return redirect(self.get_url(".index_view"))
-
-        if len(path) > 1:
-            next_url = self.get_url(".edit", path=path[1:])
-
-        path = path[0]
-
-        base_path, full_path, path = self._normalize_path(path)
-
-        if not self.is_accessible_path(path) or not self.is_file_editable(path):
-            flash(gettext("Permission denied."), "error")
-            return redirect(self._get_dir_url(".index_view"))
-
-        dir_url = self._get_dir_url(".index_view", op.dirname(path))
-        next_url = next_url or dir_url
-
-        form = self.edit_form()
-        error = False
-
-        if self.validate_form(form):
-            form.process(request.form, content="")
-            if form.validate():
-                try:
-                    self.storage.write_file(  # type: ignore[union-attr]
-                        full_path, request.form["content"]
-                    )
-                except OSError:
-                    flash(
-                        gettext("Error saving changes to %(name)s.", name=path), "error"
-                    )
-                    error = True
-                else:
-                    self.on_edit_file(full_path, path)
-                    flash(
-                        gettext("Changes to %(name)s saved successfully.", name=path),
-                        "success",
-                    )
-                    return redirect(next_url)
-        else:
-            helpers.flash_errors(form, message="Failed to edit file. %(error)s")
-
-            try:
-                content = self.storage.read_file(full_path)  # type: ignore[union-attr]
-            except OSError:
-                flash(gettext("Error reading %(name)s.", name=path), "error")
-                error = True
-            except:  # noqa: E722
-                flash(
-                    gettext("Unexpected error while reading from %(name)s", name=path),
-                    "error",
-                )
-                error = True
-            else:
-                try:
-                    content = content.decode("utf8")
-                except UnicodeDecodeError:
-                    flash(gettext("Cannot edit %(name)s.", name=path), "error")
-                    error = True
-                except:  # noqa: E722
-                    flash(
-                        gettext(
-                            "Unexpected error while reading from %(name)s", name=path
-                        ),
-                        "error",
-                    )
-                    error = True
-                else:
-                    form.content.data = content  # type: ignore[attr-defined]
-
-            if error:
-                return redirect(next_url)
-
-        if self.edit_modal and request.args.get("modal"):
-            template = self.edit_modal_template
-        else:
-            template = self.edit_template
-
-        return self.render(
-            template,
-            dir_url=dir_url,
-            path=path,
-            form=form,
-            error=error,
-            header_text=gettext("Editing %(path)s", path=path),
-        )
+        pass
 
     @expose("/action/", methods=("POST",))
     def action_view(self) -> T_RESPONSE:
-        return self.handle_action()
+        pass
 
     # Actions
     @action(
@@ -1407,32 +993,11 @@ class BaseFileAdmin(BaseView, ActionsMixin):
         lazy_gettext("Are you sure you want to delete these files?"),
     )
     def action_delete(self, items: t.Iterable[str]) -> None:
-        if not self.can_delete:
-            flash(gettext("File deletion is disabled."), "error")
-            return
-
-        for path in items:
-            base_path, full_path, path = self._normalize_path(path)
-
-            if self.is_accessible_path(path):
-                try:
-                    self.delete_file(full_path)
-                    flash(
-                        gettext('File "%(name)s" was successfully deleted.', name=path),
-                        "success",
-                    )
-                except Exception as ex:
-                    flash(
-                        gettext(
-                            "Failed to delete file: %(name)s",
-                            name=ex,  # type: ignore[arg-type]
-                        ),
-                        "error",
-                    )
+        pass
 
     @action("edit", lazy_gettext("Edit"))
     def action_edit(self, items: t.Iterable[str]) -> T_RESPONSE:
-        return redirect(self.get_url(".edit", path=items))
+        pass
 
 
 class FileAdmin(BaseFileAdmin):

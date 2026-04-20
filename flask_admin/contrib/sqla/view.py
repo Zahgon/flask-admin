@@ -455,30 +455,7 @@ class ModelView(BaseModelView):
         :param fn:
             Join function
         """
-        last = None
-
-        if path:
-            for item in path:
-                key = (inner_join, item)
-                alias = joins.get(key)
-
-                if key not in joins:
-                    if not isinstance(item, Table):
-                        alias = aliased(item.property.mapper.class_)
-
-                    fn = query.join if inner_join else query.outerjoin
-
-                    if last is None:
-                        query = fn(item) if alias is None else fn(alias, item)
-                    else:
-                        prop = getattr(last, item.key)
-                        query = fn(prop) if alias is None else fn(alias, prop)
-
-                    joins[key] = alias
-
-                last = alias
-
-        return query, joins, last
+        pass
 
     # Scaffolding
     def scaffold_pk(self) -> t.Any | tuple[t.Any, ...]:
@@ -496,10 +473,7 @@ class ModelView(BaseModelView):
         Return the primary key value from a model object.
         If there are multiple primary keys, they're encoded into string representation.
         """
-        if isinstance(self._primary_key, tuple):
-            return tools.iterencode(getattr(model, attr) for attr in self._primary_key)
-        else:
-            return tools.escape(getattr(model, self._primary_key))
+        pass
 
     def scaffold_list_columns(self) -> list[t.Any]:
         """
@@ -718,20 +692,7 @@ class ModelView(BaseModelView):
 
         placeholder is: "Name, Last Name"
         """
-        if not self.column_searchable_list:
-            return None
-
-        placeholders = []
-
-        for searchable in self.column_searchable_list:
-            if isinstance(searchable, InstrumentedAttribute):
-                placeholders.append(
-                    str(self.column_labels.get(searchable.key, searchable.key))
-                )
-            else:
-                placeholders.append(str(self.column_labels.get(searchable, searchable)))
-
-        return ", ".join(placeholders)
+        pass
 
     def scaffold_filters(  # type: ignore[override]
         self, name: t.Any
@@ -1000,8 +961,7 @@ class ModelView(BaseModelView):
         for displaying the correct item count in the list view, and `get_one`, which is
         used when retrieving records for the edit view.
         """
-        session = _get_deprecated_session(self.session)
-        return session.query(self.model)
+        pass
 
     def get_count_query(self) -> T_SQLALCHEMY_QUERY:
         """
@@ -1012,8 +972,7 @@ class ModelView(BaseModelView):
 
         See commit ``#45a2723`` for details.
         """
-        session = _get_deprecated_session(self.session)
-        return session.query(func.count("*")).select_from(self.model)
+        pass
 
     def _order_by(
         self,
@@ -1037,31 +996,12 @@ class ModelView(BaseModelView):
         :param sort_desc:
             Ascending or descending
         """
-        if sort_field is not None:
-            # Handle joins
-            query, joins, alias = self._apply_path_joins(
-                query, joins, sort_joins, inner_join=False
-            )
-
-            column = sort_field if alias is None else getattr(alias, sort_field.key)
-
-            if sort_desc:
-                query = query.order_by(desc(column))
-            else:
-                query = query.order_by(column)
-
-        return query, joins
+        pass
 
     def _get_default_order(  # type: ignore[override]
         self,
     ) -> t.Generator[tuple[t.Any | None, list[t.Any], bool], None, None]:
-        order = super()._get_default_order()
-        for field, direction in order or []:
-            attr, joins = tools.get_field_with_path(
-                self.model,
-                field,
-            )
-            yield attr, joins, direction
+        pass
 
     def _apply_sorting(
         self,
@@ -1070,35 +1010,7 @@ class ModelView(BaseModelView):
         sort_column: T_COLUMN | None,
         sort_desc: bool,
     ) -> tuple[T_SQLALCHEMY_QUERY, dict[tuple[bool, t.Any], t.Any]]:
-        if sort_column is not None:
-            if sort_column in self._sortable_columns:
-                sort_field = t.cast(
-                    T_INSTRUMENTED_ATTRIBUTE, self._sortable_columns[sort_column]
-                )
-                sort_joins = t.cast(
-                    list[T_INSTRUMENTED_ATTRIBUTE],
-                    self._sortable_joins.get(sort_column),
-                )
-
-                if isinstance(sort_field, list):
-                    for field_item, join_item in zip(
-                        sort_field, sort_joins, strict=False
-                    ):
-                        query, joins = self._order_by(
-                            query, joins, join_item, field_item, sort_desc
-                        )
-                else:
-                    query, joins = self._order_by(
-                        query, joins, sort_joins, sort_field, sort_desc
-                    )
-        else:
-            order = self._get_default_order()
-            for sort_field, sort_joins, sort_desc in order:  # type: ignore[assignment]
-                query, joins = self._order_by(
-                    query, joins, sort_joins, sort_field, sort_desc
-                )
-
-        return query, joins
+        pass
 
     def _apply_search(
         self,
@@ -1116,46 +1028,7 @@ class ModelView(BaseModelView):
         """
         Apply search to a query.
         """
-        terms = search.split(" ")
-
-        for term in terms:
-            if not term:
-                continue
-
-            stmt = tools.parse_like_term(term)
-
-            filter_stmt = []
-            count_filter_stmt: list[BinaryExpression[t.Any]] = []
-
-            for field, path in self._search_fields:  # type: ignore[union-attr]
-                query, joins, alias = self._apply_path_joins(
-                    query, joins, path, inner_join=False
-                )
-
-                count_alias = None
-
-                if count_query is not None:
-                    count_query, count_joins, count_alias = self._apply_path_joins(
-                        count_query, count_joins, path, inner_join=False
-                    )
-
-                column = field if alias is None else getattr(alias, field.key)
-                filter_stmt.append(sql_cast(column, Unicode).ilike(stmt))
-
-                if count_filter_stmt is not None:
-                    column = (
-                        field
-                        if count_alias is None
-                        else getattr(count_alias, field.key)
-                    )
-                    count_filter_stmt.append(sql_cast(column, Unicode).ilike(stmt))
-
-            query = query.filter(or_(*filter_stmt))
-
-            if count_query is not None:
-                count_query = count_query.filter(or_(*count_filter_stmt))
-
-        return query, count_query, joins, count_joins
+        pass
 
     def _apply_filters(
         self,
@@ -1170,55 +1043,7 @@ class ModelView(BaseModelView):
         dict[tuple[bool, t.Any], t.Any],
         dict[tuple[bool, t.Any], t.Any],
     ]:
-        for idx, _flt_name, value in filters:
-            flt = self._filters[idx]  # type: ignore[index]
-
-            alias = None
-            count_alias = None
-
-            # Figure out joins
-            if isinstance(flt, sqla_filters.BaseSQLAFilter):
-                # If no key_name is specified, use filter column as filter key
-                filter_key = flt.key_name or flt.column
-                path = self._filter_joins.get(filter_key, [])  # type: ignore[arg-type]
-
-                query, joins, alias = self._apply_path_joins(
-                    query, joins, path, inner_join=False
-                )
-
-                if count_query is not None:
-                    count_query, count_joins, count_alias = self._apply_path_joins(
-                        count_query, count_joins, path, inner_join=False
-                    )
-
-            # Clean value .clean() and apply the filter
-            clean_value = flt.clean(value)
-
-            try:
-                query = flt.apply(query, clean_value, alias)  # type: ignore[call-arg]
-            except TypeError:
-                spec = inspect.getfullargspec(flt.apply)
-
-                if len(spec.args) == 3:
-                    warnings.warn(
-                        f"Please update your custom filter {repr(flt)} to "
-                        "include additional `alias` parameter.",
-                        stacklevel=1,
-                    )
-                else:
-                    raise
-
-                query = flt.apply(query, clean_value)
-
-            if count_query is not None:
-                try:
-                    count_query = flt.apply(  # type: ignore[call-arg]
-                        count_query, clean_value, count_alias
-                    )
-                except TypeError:
-                    count_query = flt.apply(count_query, clean_value)
-
-        return query, count_query, joins, count_joins
+        pass
 
     def _apply_pagination(
         self,
@@ -1226,16 +1051,7 @@ class ModelView(BaseModelView):
         page: int | None,
         page_size: int | None,
     ) -> T_SQLALCHEMY_QUERY:
-        if page_size is None:
-            page_size = self.page_size
-
-        if page_size:
-            query = query.limit(page_size)
-
-        if page and page_size:
-            query = query.offset(page * page_size)
-
-        return query
+        pass
 
     def get_list(  # type: ignore[override]
         self,
@@ -1267,51 +1083,7 @@ class ModelView(BaseModelView):
             overriden to change the page_size limit. Removing the page_size
             limit requires setting page_size to 0 or False.
         """
-
-        # Will contain join paths with optional aliased object
-        joins: dict[tuple[bool, t.Any], t.Any] = {}
-        count_joins: dict[tuple[bool, t.Any], t.Any] = {}
-
-        query = self.get_query()
-        count_query = self.get_count_query() if not self.simple_list_pager else None
-
-        # Ignore eager-loaded relations (prevent unnecessary joins)
-        # TODO: Separate join detection for query and count query?
-        if hasattr(query, "_join_entities"):
-            for entity in query._join_entities:
-                for table in entity.tables:
-                    joins[table] = None
-
-        # Apply search criteria
-        if self._search_supported and search:
-            query, count_query, joins, count_joins = self._apply_search(
-                query, count_query, joins, count_joins, search
-            )
-
-        # Apply filters
-        if filters and self._filters:
-            query, count_query, joins, count_joins = self._apply_filters(
-                query, count_query, joins, count_joins, filters
-            )
-
-        # Calculate number of rows if necessary
-        count = count_query.scalar() if count_query else None
-
-        # Auto join
-        for j in self._auto_joins:
-            query = query.options(joinedload(j))
-
-        # Sorting
-        query, joins = self._apply_sorting(query, joins, sort_column, sort_desc)
-
-        # Pagination
-        query = self._apply_pagination(query, page, page_size)
-
-        # Execute if needed
-        if execute:
-            query = query.all()  # type: ignore[assignment]
-
-        return count, query  # type: ignore[return-value]
+        pass
 
     def get_one(self, id: t.Any) -> t.Any:
         """
@@ -1328,39 +1100,18 @@ class ModelView(BaseModelView):
         :param id:
             Model id
         """
-        session = _get_deprecated_session(self.session)
-        return session.get(self.model, tools.iterdecode(id))
+        pass
 
     # Error handler
     def handle_view_exception(self, exc: Exception) -> bool:
-        if isinstance(exc, IntegrityError):
-            if current_app.config.get(
-                "FLASK_ADMIN_RAISE_ON_INTEGRITY_ERROR",
-                current_app.config.get("FLASK_ADMIN_RAISE_ON_VIEW_EXCEPTION"),
-            ):
-                raise
-            else:
-                flash(
-                    gettext("Integrity error. %(message)s", message=text_type(exc)),
-                    "error",
-                )
-            return True
-
-        return super().handle_view_exception(exc)
+        pass
 
     def build_new_instance(self) -> T_SQLALCHEMY_MODEL:
         """
         Build new instance of a model. Useful to override the Flask-Admin behavior
         when the model has a custom __init__ method.
         """
-        model = self._manager.new_instance()
-
-        # TODO: We need a better way to create model instances and stay compatible with
-        # SQLAlchemy __init__() behavior
-        state = instance_state(model)
-        self._manager.dispatch.init(state, [], {})
-
-        return model
+        pass
 
     # Model handlers
     def create_model(self, form: Form) -> t.Union[bool, T_SQLALCHEMY_MODEL]:
@@ -1370,29 +1121,7 @@ class ModelView(BaseModelView):
         :param form:
             Form instance
         """
-        try:
-            model = self.build_new_instance()
-
-            form.populate_obj(model)
-            session = _get_deprecated_session(self.session)
-            session.add(model)
-            self._on_model_change(form, model, True)
-            session.commit()
-        except Exception as ex:
-            if not self.handle_view_exception(ex):
-                flash(
-                    gettext("Failed to create record. %(error)s", error=str(ex)),
-                    "error",
-                )
-                log.exception("Failed to create record.")
-
-            session.rollback()
-
-            return False
-        else:
-            self.after_model_change(form, model, True)
-
-        return model
+        pass
 
     def update_model(self, form: Form, model: T_SQLALCHEMY_MODEL) -> bool:
         """
@@ -1403,26 +1132,7 @@ class ModelView(BaseModelView):
         :param model:
             Model instance
         """
-        try:
-            form.populate_obj(model)
-            self._on_model_change(form, model, False)
-            session = _get_deprecated_session(self.session)
-            session.commit()
-        except Exception as ex:
-            if not self.handle_view_exception(ex):
-                flash(
-                    gettext("Failed to update record. %(error)s", error=str(ex)),
-                    "error",
-                )
-                log.exception("Failed to update record.")
-
-            session.rollback()
-
-            return False
-        else:
-            self.after_model_change(form, model, False)
-
-        return True
+        pass
 
     def delete_model(self, model: T_SQLALCHEMY_MODEL) -> bool:
         """
@@ -1431,35 +1141,12 @@ class ModelView(BaseModelView):
         :param model:
             Model to delete
         """
-        session = _get_deprecated_session(self.session)
-        try:
-            self.on_model_delete(model)
-            session.flush()
-            session.delete(model)
-            session.commit()
-        except Exception as ex:
-            if not self.handle_view_exception(ex):
-                flash(
-                    gettext("Failed to delete record. %(error)s", error=str(ex)),
-                    "error",
-                )
-                log.exception("Failed to delete record.")
-
-            session.rollback()
-
-            return False
-        else:
-            self.after_model_delete(model)
-
-        return True
+        pass
 
     # Default model actions
     def is_action_allowed(self, name: str) -> bool:
         # Check delete action permission
-        if name == "delete" and not self.can_delete:
-            return False
-
-        return super().is_action_allowed(name)
+        pass
 
     @action(
         "delete",
@@ -1467,38 +1154,4 @@ class ModelView(BaseModelView):
         lazy_gettext("Are you sure you want to delete selected records?"),
     )
     def action_delete(self, ids: tuple[str, ...]) -> None:
-        try:
-            query = tools.get_query_for_ids(
-                self.get_query(),
-                self.model,
-                ids,
-            )
-
-            if self.fast_mass_delete:
-                count = query.delete(synchronize_session=False)
-            else:
-                count = 0
-
-                for m in query.all():
-                    if self.delete_model(m):
-                        count += 1
-
-            session = _get_deprecated_session(self.session)
-            session.commit()
-
-            flash(
-                ngettext(
-                    "Record was successfully deleted.",
-                    "%(count)s records were successfully deleted.",
-                    count,
-                    count=count,
-                ),
-                "success",
-            )
-        except Exception as ex:
-            if not self.handle_view_exception(ex):
-                raise
-
-            flash(
-                gettext("Failed to delete records. %(error)s", error=str(ex)), "error"
-            )
+        pass

@@ -17,7 +17,7 @@ def choice_formatter(view: T_MODEL_VIEW, choice: T_CHOICE, name: str) -> str:
     :param choice:
         sqlalchemy_utils Choice, which has a `code` and a `value`
     """
-    return choice.value
+    pass
 
 
 def arrow_formatter(view: T_MODEL_VIEW, arrow_time: T_ARROW, name: str) -> str:
@@ -28,7 +28,7 @@ def arrow_formatter(view: T_MODEL_VIEW, arrow_time: T_ARROW, name: str) -> str:
     :param arrow_time:
         Arrow object for handling datetimes
     """
-    return arrow_time.humanize()
+    pass
 
 
 def arrow_export_formatter(view: T_MODEL_VIEW, arrow_time: T_ARROW, name: str) -> str:
@@ -39,7 +39,7 @@ def arrow_export_formatter(view: T_MODEL_VIEW, arrow_time: T_ARROW, name: str) -
     :param arrow_time:
         Arrow object for handling datetimes
     """
-    return arrow_time.format()
+    pass
 
 
 DEFAULT_FORMATTERS = BASE_FORMATTERS.copy()

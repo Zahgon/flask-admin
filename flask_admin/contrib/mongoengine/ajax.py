@@ -45,34 +45,13 @@ class QueryAjaxModelLoader(AjaxModelLoader):
         return remote_fields
 
     def format(self, model):
-        if not model:
-            return None
-
-        return (as_unicode(model.pk), as_unicode(model))
+        pass
 
     def get_one(self, pk):
-        return self.model.objects.filter(pk=pk).first()
+        pass
 
     def get_list(self, query, offset=0, limit=DEFAULT_PAGE_SIZE):
-        query = self.model.objects
-
-        if len(query) > 0:
-            criteria = None
-
-            for field in self._cached_fields:
-                flt = {f"{field.name}__icontains": query}
-
-                if not criteria:
-                    criteria = mongoengine.Q(**flt)
-                else:
-                    criteria |= mongoengine.Q(**flt)
-
-            query = query.filter(criteria)
-
-        if offset:
-            query = query.skip(offset)
-
-        return query.limit(limit).all()
+        pass
 
 
 def create_ajax_loader(model, name, field_name, opts):

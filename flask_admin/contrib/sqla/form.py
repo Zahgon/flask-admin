@@ -384,10 +384,7 @@ class AdminModelConverter(ModelConverterBase):
         column: T_SQLALCHEMY_COLUMN,
         field_args: T_FIELD_ARGS_FILTERS | T_FIELD_ARGS_VALIDATORS,
     ) -> None:
-        if column.nullable:
-            filters = field_args.get("filters", [])
-            filters.append(lambda x: x or None)
-            field_args["filters"] = filters
+        pass
 
     @classmethod
     def _string_common(
@@ -396,13 +393,7 @@ class AdminModelConverter(ModelConverterBase):
         field_args: T_FIELD_ARGS_VALIDATORS,
         **extra: t.Any,
     ) -> None:
-        if (
-            hasattr(column.type, "length")
-            and isinstance(column.type.length, int)
-            and column.type.length
-        ):
-            field_args["validators"].append(validators.Length(max=column.type.length))
-        cls._nullable_common(column, field_args)
+        pass
 
     @converts("String")  # includes VARCHAR, CHAR, and Unicode
     def conv_String(
@@ -411,8 +402,7 @@ class AdminModelConverter(ModelConverterBase):
         field_args: T_FIELD_ARGS_VALIDATORS,
         **extra: t.Any,
     ) -> fields.StringField:
-        self._string_common(column=column, field_args=field_args, **extra)
-        return fields.StringField(**field_args)
+        pass
 
     @converts("sqlalchemy.sql.sqltypes.Enum")
     def convert_enum(
@@ -421,19 +411,7 @@ class AdminModelConverter(ModelConverterBase):
         field_args: T_FIELD_ARGS_FILTERS,
         **extra: t.Any,
     ) -> form.Select2Field:
-        available_choices = [(f, f) for f in column.type.enums]  # type: ignore[attr-defined]
-        accepted_values = [choice[0] for choice in available_choices]
-
-        if column.nullable:
-            field_args["allow_blank"] = column.nullable
-            accepted_values.append(None)
-
-        self._nullable_common(column, field_args)
-
-        field_args["choices"] = available_choices
-        field_args["validators"].append(validators.AnyOf(accepted_values))
-        field_args["coerce"] = lambda v: v.name if isinstance(v, Enum) else text_type(v)
-        return form.Select2Field(**field_args)  # type: ignore[arg-type]
+        pass
 
     @converts("sqlalchemy_utils.types.choice.ChoiceType")
     def convert_choice_type(
@@ -442,50 +420,25 @@ class AdminModelConverter(ModelConverterBase):
         field_args: T_FIELD_ARGS_FILTERS,
         **extra: t.Any,
     ) -> form.Select2Field:
-        available_choices: list[Enum] | list[tuple[int, str]] = []
-        # choices can either be specified as an enum, or as a list of tuples
-        if isinstance(column.type.choices, EnumMeta):  # type: ignore[attr-defined]
-            available_choices = [  # type: ignore[var-annotated]
-                (f.value, f.name)
-                for f in column.type.choices  # type: ignore[attr-defined]
-            ]
-        else:
-            available_choices = column.type.choices  # type: ignore[attr-defined]
-        accepted_values = [
-            choice[0] if isinstance(choice, tuple) else choice.value
-            for choice in available_choices
-        ]
-
-        if column.nullable:
-            field_args["allow_blank"] = column.nullable
-            accepted_values.append(None)
-
-        self._nullable_common(column, field_args)
-
-        field_args["choices"] = available_choices
-        field_args["validators"].append(validators.AnyOf(accepted_values))
-        field_args["coerce"] = choice_type_coerce_factory(column.type)
-        return form.Select2Field(**field_args)  # type: ignore[arg-type]
+        pass
 
     @converts("Text", "LargeBinary", "Binary", "CIText")  # includes UnicodeText
     def conv_Text(
         self, field_args: T_FIELD_ARGS_VALIDATORS, **extra: t.Any
     ) -> fields.TextAreaField:
-        self._string_common(field_args=field_args, **extra)
-        return fields.TextAreaField(**field_args)
+        pass
 
     @converts("Boolean", "sqlalchemy.dialects.mssql.base.BIT")
     def conv_Boolean(
         self, field_args: T_FIELD_ARGS_VALIDATORS, **extra: t.Any
     ) -> fields.BooleanField:
-        return fields.BooleanField(**field_args)
+        pass
 
     @converts("Date")
     def convert_date(
         self, field_args: T_FIELD_ARGS_VALIDATORS, **extra: t.Any
     ) -> fields.DateField:
-        field_args.setdefault("widget", form.DatePickerWidget())
-        return fields.DateField(**field_args)
+        pass
 
     @converts("DateTime")  # includes TIMESTAMP
     def convert_datetime(
@@ -493,19 +446,19 @@ class AdminModelConverter(ModelConverterBase):
         field_args: T_FIELD_ARGS_VALIDATORS,
         **extra: t.Any,
     ) -> form.DateTimeField:
-        return form.DateTimeField(**field_args)
+        pass
 
     @converts("Time")
     def convert_time(
         self, field_args: T_FIELD_ARGS_VALIDATORS, **extra: t.Any
     ) -> form.TimeField:
-        return form.TimeField(**field_args)
+        pass
 
     @converts("sqlalchemy_utils.types.arrow.ArrowType")
     def convert_arrow_time(
         self, field_args: T_FIELD_ARGS_VALIDATORS, **extra: t.Any
     ) -> form.DateTimeField:
-        return form.DateTimeField(**field_args)
+        pass
 
     @converts("sqlalchemy_utils.types.email.EmailType")
     def convert_email(
@@ -514,46 +467,31 @@ class AdminModelConverter(ModelConverterBase):
         column: T_SQLALCHEMY_COLUMN | None = None,
         **extra: t.Any,
     ) -> fields.StringField:
-        self._nullable_common(column, field_args)  # type: ignore[arg-type]
-        field_args["validators"].append(validators.Email())
-        return fields.StringField(**field_args)
+        pass
 
     @converts("sqlalchemy_utils.types.url.URLType")
     def convert_url(
         self, field_args: T_FIELD_ARGS_VALIDATORS, **extra: t.Any
     ) -> fields.StringField:
-        field_args["validators"].append(validators.URL())
-        field_args["filters"] = [
-            avoid_empty_strings
-        ]  # don't accept empty strings, or whitespace
-        return fields.StringField(**field_args)
+        pass
 
     @converts("sqlalchemy_utils.types.ip_address.IPAddressType")
     def convert_ip_address(
         self, field_args: T_FIELD_ARGS_VALIDATORS, **extra: t.Any
     ) -> fields.StringField:
-        field_args["validators"].append(validators.IPAddress())
-        return fields.StringField(**field_args)
+        pass
 
     @converts("sqlalchemy_utils.types.color.ColorType")
     def convert_color(
         self, field_args: T_FIELD_ARGS_VALIDATORS, **extra: t.Any
     ) -> fields.StringField:
-        field_args["validators"].append(valid_color)
-        field_args["filters"] = [
-            avoid_empty_strings
-        ]  # don't accept empty strings, or whitespace
-        return fields.StringField(**field_args)
+        pass
 
     @converts("sqlalchemy_utils.types.currency.CurrencyType")
     def convert_currency(
         self, field_args: T_FIELD_ARGS_VALIDATORS, **extra: t.Any
     ) -> fields.StringField:
-        field_args["validators"].append(valid_currency)
-        field_args["filters"] = [
-            avoid_empty_strings
-        ]  # don't accept empty strings, or whitespace
-        return fields.StringField(**field_args)
+        pass
 
     @converts("sqlalchemy_utils.types.timezone.TimezoneType")
     def convert_timezone(
@@ -562,10 +500,7 @@ class AdminModelConverter(ModelConverterBase):
         field_args: T_FIELD_ARGS_VALIDATORS,
         **extra: t.Any,
     ) -> fields.StringField:
-        field_args["validators"].append(
-            TimeZoneValidator(coerce_function=column.type._coerce)  # type: ignore[attr-defined]
-        )
-        return fields.StringField(**field_args)
+        pass
 
     @converts("Integer")  # includes BigInteger and SmallInteger
     def handle_integer_types(
@@ -574,34 +509,26 @@ class AdminModelConverter(ModelConverterBase):
         field_args: T_FIELD_ARGS_VALIDATORS,
         **extra: t.Any,
     ) -> fields.IntegerField:
-        unsigned = getattr(column.type, "unsigned", False)
-        if unsigned:
-            field_args["validators"].append(validators.NumberRange(min=0))
-        return fields.IntegerField(**field_args)
+        pass
 
     @converts("Numeric")  # includes DECIMAL, Float/FLOAT, REAL, and DOUBLE
     def handle_decimal_types(
         self, column: t.Any, field_args: T_FIELD_ARGS_PLACES, **extra: t.Any
     ) -> fields.DecimalField:
         # override default decimal places limit, use database defaults instead
-        field_args.setdefault("places", None)
-        return fields.DecimalField(**field_args)
+        pass
 
     @converts("sqlalchemy.dialects.postgresql.base.INET")
     def conv_PGInet(
         self, field_args: T_FIELD_ARGS_VALIDATORS, **extra: t.Any
     ) -> fields.StringField:
-        field_args.setdefault("label", "IP Address")
-        field_args["validators"].append(validators.IPAddress())
-        return fields.StringField(**field_args)
+        pass
 
     @converts("sqlalchemy.dialects.postgresql.base.MACADDR")
     def conv_PGMacaddr(
         self, field_args: T_FIELD_ARGS_VALIDATORS, **extra: t.Any
     ) -> fields.StringField:
-        field_args.setdefault("label", "MAC Address")
-        field_args["validators"].append(validators.MacAddress())
-        return fields.StringField(**field_args)
+        pass
 
     @converts(
         "sqlalchemy.dialects.postgresql.base.UUID",
@@ -610,12 +537,7 @@ class AdminModelConverter(ModelConverterBase):
     def conv_PGUuid(
         self, field_args: T_FIELD_ARGS_VALIDATORS, **extra: t.Any
     ) -> fields.StringField:
-        field_args.setdefault("label", "UUID")
-        field_args["validators"].append(validators.UUID())
-        field_args["filters"] = [
-            avoid_empty_strings
-        ]  # don't accept empty strings, or whitespace
-        return fields.StringField(**field_args)
+        pass
 
     @converts(
         "sqlalchemy.dialects.postgresql.base.ARRAY", "sqlalchemy.sql.sqltypes.ARRAY"
@@ -623,20 +545,19 @@ class AdminModelConverter(ModelConverterBase):
     def conv_ARRAY(
         self, field_args: T_FIELD_ARGS_VALIDATORS, **extra: t.Any
     ) -> form.Select2TagsField:
-        return form.Select2TagsField(save_as_list=True, **field_args)
+        pass
 
     @converts("HSTORE")
     def conv_HSTORE(
         self, field_args: T_FIELD_ARGS_VALIDATORS, **extra: t.Any
     ) -> InlineHstoreList:
-        inner_form = field_args.pop("form", HstoreForm)  # type: ignore[typeddict-item]
-        return InlineHstoreList(InlineFormField(inner_form), **field_args)
+        pass
 
     @converts("JSON")
     def convert_JSON(
         self, field_args: T_FIELD_ARGS_VALIDATORS, **extra: t.Any
     ) -> form.JSONField:
-        return form.JSONField(**field_args)
+        pass
 
 
 T = t.TypeVar("T")
@@ -646,13 +567,7 @@ def avoid_empty_strings(value: T) -> T | None:
     """
     Return None if the incoming value is an empty string or whitespace.
     """
-    if value:
-        try:
-            value = value.strip()  # type: ignore[attr-defined]
-        except AttributeError:
-            # values are not always strings
-            pass
-    return value if value else None
+    pass
 
 
 def choice_type_coerce_factory(type_: T_CHOICE_TYPE) -> t.Callable[[t.Any], t.Any]:
@@ -660,22 +575,7 @@ def choice_type_coerce_factory(type_: T_CHOICE_TYPE) -> t.Callable[[t.Any], t.An
     Return a function to coerce a ChoiceType column, for use by Select2Field.
     :param type_: ChoiceType object
     """
-    from sqlalchemy_utils import Choice
-
-    choices = type_.choices
-    if isinstance(choices, type) and issubclass(choices, Enum):
-        key, choice_cls = "value", choices
-    else:
-        key, choice_cls = "code", Choice
-
-    def choice_coerce(value: t.Any) -> t.Any:
-        if value is None:
-            return None
-        if isinstance(value, choice_cls):
-            return getattr(value, key)
-        return type_.python_type(value)
-
-    return choice_coerce
+    pass
 
 
 def _resolve_prop(prop: ColumnProperty[t.Any]) -> ColumnProperty[t.Any]:

@@ -20,8 +20,7 @@ from .widgets import XEditableWidget
 
 def converts(*args: t.Any) -> Callable[[t.Any], t.Any]:
     def _inner(func: t.Callable[[t.Any], t.Any]) -> t.Callable[[t.Any], t.Any]:
-        func._converter_for = frozenset(args)  # type: ignore[attr-defined]
-        return func
+        pass
 
     return _inner
 

@@ -32,14 +32,7 @@ else:
 
         @property
         def translation_directories(self) -> list[str]:
-            view = get_current_view()
-
-            if view is not None:
-                dirname = view.admin.translations_path
-                if dirname is not None:
-                    return [dirname] + super().translation_directories
-
-            return super().translation_directories
+            pass
 
     domain = CustomDomain()
 

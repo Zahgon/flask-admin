@@ -76,19 +76,10 @@ class ImportRedirect:
     def find_module(
         self, fullname: str, path: str | None = None
     ) -> t.Optional["ImportRedirect"]:
-        if fullname.startswith(self.prefix):
-            return self
-        return None
+        pass
 
     def load_module(self, fullname: str) -> ModuleType:
-        if fullname in sys.modules:
-            return sys.modules[fullname]
-
-        path = self.target + fullname[len(self.prefix) :]
-        __import__(path)
-
-        module = sys.modules[fullname] = sys.modules[path]
-        return module
+        pass
 
 
 def import_redirect(old: str, new: str) -> None:

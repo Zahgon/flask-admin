@@ -42,8 +42,7 @@ class BaseMongoEngineFilter(filters.BaseFilter):
 # Common filters
 class FilterEqual(BaseMongoEngineFilter):
     def apply(self, query, value):
-        flt = {str(self.column): value}
-        return query.filter(**flt)
+        pass
 
     def operation(self):
         return lazy_gettext("equals")
@@ -51,8 +50,7 @@ class FilterEqual(BaseMongoEngineFilter):
 
 class FilterNotEqual(BaseMongoEngineFilter):
     def apply(self, query, value):
-        flt = {f"{self.column}__ne": value}
-        return query.filter(**flt)
+        pass
 
     def operation(self):
         return lazy_gettext("not equal")
@@ -60,9 +58,7 @@ class FilterNotEqual(BaseMongoEngineFilter):
 
 class FilterLike(BaseMongoEngineFilter):
     def apply(self, query, value):
-        term, data = parse_like_term(value)
-        flt = {f"{self.column}__{term}": data}
-        return query.filter(**flt)
+        pass
 
     def operation(self):
         return lazy_gettext("contains")
@@ -70,9 +66,7 @@ class FilterLike(BaseMongoEngineFilter):
 
 class FilterNotLike(BaseMongoEngineFilter):
     def apply(self, query, value):
-        term, data = parse_like_term(value)
-        flt = {f"{self.column}__not__{term}": data}
-        return query.filter(**flt)
+        pass
 
     def operation(self):
         return lazy_gettext("not contains")
@@ -80,8 +74,7 @@ class FilterNotLike(BaseMongoEngineFilter):
 
 class FilterGreater(BaseMongoEngineFilter):
     def apply(self, query, value):
-        flt = {f"{self.column}__gt": value}
-        return query.filter(**flt)
+        pass
 
     def operation(self):
         return lazy_gettext("greater than")
@@ -89,8 +82,7 @@ class FilterGreater(BaseMongoEngineFilter):
 
 class FilterSmaller(BaseMongoEngineFilter):
     def apply(self, query, value):
-        flt = {f"{self.column}__lt": value}
-        return query.filter(**flt)
+        pass
 
     def operation(self):
         return lazy_gettext("smaller than")
@@ -98,11 +90,7 @@ class FilterSmaller(BaseMongoEngineFilter):
 
 class FilterEmpty(BaseMongoEngineFilter, filters.BaseBooleanFilter):
     def apply(self, query, value):
-        if value == "1":
-            flt = {str(self.column): None}
-        else:
-            flt = {f"{self.column}__ne": None}
-        return query.filter(**flt)
+        pass
 
     def operation(self):
         return lazy_gettext("empty")
@@ -116,8 +104,7 @@ class FilterInList(BaseMongoEngineFilter):
         return [v.strip() for v in value.split(",") if v.strip()]
 
     def apply(self, query, value):
-        flt = {f"{self.column}__in": value}
-        return query.filter(**flt)
+        pass
 
     def operation(self):
         return lazy_gettext("in list")
@@ -125,8 +112,7 @@ class FilterInList(BaseMongoEngineFilter):
 
 class FilterNotInList(FilterInList):
     def apply(self, query, value):
-        flt = {f"{self.column}__nin": value}
-        return query.filter(**flt)
+        pass
 
     def operation(self):
         return lazy_gettext("not in list")
@@ -135,14 +121,12 @@ class FilterNotInList(FilterInList):
 # Customized type filters
 class BooleanEqualFilter(FilterEqual, filters.BaseBooleanFilter):
     def apply(self, query, value):
-        flt = {str(self.column): value == "1"}
-        return query.filter(**flt)
+        pass
 
 
 class BooleanNotEqualFilter(FilterNotEqual, filters.BaseBooleanFilter):
     def apply(self, query, value):
-        flt = {str(self.column): value != "1"}
-        return query.filter(**flt)
+        pass
 
 
 class IntEqualFilter(FilterEqual, filters.BaseIntFilter):
@@ -214,18 +198,12 @@ class DateTimeBetweenFilter(BaseMongoEngineFilter, filters.BaseDateTimeBetweenFi
         super().__init__(column, name, options, data_type="datetimerangepicker")
 
     def apply(self, query, value):
-        start, end = value
-        flt = {f"{self.column}__gte": start, f"{self.column}__lte": end}
-        return query.filter(**flt)
+        pass
 
 
 class DateTimeNotBetweenFilter(DateTimeBetweenFilter):
     def apply(self, query, value):
-        start, end = value
-        return query.filter(
-            Q(**{f"{self.column}__not__gte": start})
-            | Q(**{f"{self.column}__not__lte": end})
-        )
+        pass
 
     def operation(self):
         return lazy_gettext("not between")
@@ -249,8 +227,7 @@ class ReferenceObjectIdFilter(BaseMongoEngineFilter):
         return ObjectId(value.strip())
 
     def apply(self, query, value):
-        flt = {str(self.column): value}
-        return query.filter(**flt)
+        pass
 
     def operation(self):
         return lazy_gettext("ObjectId equals")
@@ -309,24 +286,24 @@ class FilterConverter(filters.BaseFilterConverter):
 
     @filters.convert("StringField", "EmailField", "URLField")
     def conv_string(self, column, name):
-        return [f(column, name) for f in self.strings]
+        pass
 
     @filters.convert("BooleanField")
     def conv_bool(self, column, name):
-        return [f(column, name) for f in self.bool_filters]
+        pass
 
     @filters.convert("IntField", "LongField")
     def conv_int(self, column, name):
-        return [f(column, name) for f in self.int_filters]
+        pass
 
     @filters.convert("DecimalField", "FloatField")
     def conv_float(self, column, name):
-        return [f(column, name) for f in self.float_filters]
+        pass
 
     @filters.convert("DateTimeField", "ComplexDateTimeField")
     def conv_datetime(self, column, name):
-        return [f(column, name) for f in self.datetime_filters]
+        pass
 
     @filters.convert("ReferenceField")
     def conv_reference(self, column, name):
-        return [f(column, name) for f in self.reference_filters]
+        pass

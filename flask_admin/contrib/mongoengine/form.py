@@ -70,27 +70,7 @@ class QuerySetSelectField(fields.SelectFieldBase):
         Provides data for choice widget rendering. Must return a sequence or
         iterable of (value, label, selected) tuples.
         """
-        if self.allow_blank:
-            yield _iter_choices_wtforms_compat(
-                "__None", self.blank_text, self.data is None
-            )
-
-        if self.queryset is None:
-            return
-
-        self.queryset.rewind()
-        for obj in self.queryset:
-            label = (
-                self.label_modifier(obj)
-                if self.label_modifier
-                else (self.label_attr and getattr(obj, self.label_attr) or obj)
-            )
-
-            if isinstance(self.data, list):
-                selected = obj in self.data
-            else:
-                selected = self._is_selected(obj)
-            yield _iter_choices_wtforms_compat(obj.id, label, selected)
+        pass
 
     def process_formdata(self, valuelist):
         """
@@ -101,15 +81,7 @@ class QuerySetSelectField(fields.SelectFieldBase):
 
         :param valuelist: A list of strings to process.
         """
-        if not valuelist or valuelist[0] == "__None" or self.queryset is None:
-            self.data = None
-            return
-
-        try:
-            obj = self.queryset.get(pk=valuelist[0])
-            self.data = obj
-        except DoesNotExist:
-            self.data = None
+        pass
 
     def pre_validate(self, form):
         """
@@ -117,11 +89,10 @@ class QuerySetSelectField(fields.SelectFieldBase):
 
         :param form: The form the field belongs to.
         """
-        if (not self.allow_blank or self.data is not None) and not self.data:
-            raise validators.ValidationError(self.gettext("Not a valid choice"))
+        pass
 
     def _is_selected(self, item):
-        return item == self.data
+        pass
 
 
 class QuerySetSelectMultipleField(QuerySetSelectField):
@@ -152,18 +123,10 @@ class QuerySetSelectMultipleField(QuerySetSelectField):
 
         :param valuelist: A list of strings to process.
         """
-
-        if not valuelist or valuelist[0] == "__None" or not self.queryset:
-            self.data = None
-            return
-
-        self.queryset.rewind()
-        self.data = list(self.queryset(pk__in=valuelist))
-        if not len(self.data):
-            self.data = None
+        pass
 
     def _is_selected(self, item):
-        return item in self.data if self.data else False
+        pass
 
 
 class ModelSelectField(QuerySetSelectField):
@@ -229,13 +192,7 @@ class CustomModelConverter:
         return None
 
     def _get_subdocument_config(self, name):
-        config = getattr(self.view, "_form_subdocuments", {})
-
-        p = config.get(name)
-        if not p:
-            return EmbeddedForm()
-
-        return p
+        pass
 
     def _convert_choices(self, choices):
         for c in choices:
@@ -245,7 +202,7 @@ class CustomModelConverter:
                 yield (c, c)
 
     def clone_converter(self, view):
-        return self.__class__(view)
+        pass
 
     def convert(self, model, field, field_args):
         # Check if it is overridden field
@@ -300,159 +257,78 @@ class CustomModelConverter:
 
     @classmethod
     def _string_common(cls, model, field, kwargs):
-        if field.max_length or field.min_length:
-            kwargs["validators"].append(
-                validators.Length(
-                    max=field.max_length or -1, min=field.min_length or -1
-                )
-            )
+        pass
 
     @classmethod
     def _number_common(cls, model, field, kwargs):
-        if field.max_value or field.min_value:
-            kwargs["validators"].append(
-                validators.NumberRange(max=field.max_value, min=field.min_value)
-            )
+        pass
 
     # Converters
     def conv_String(self, model, field, kwargs):
-        if field.regex:
-            kwargs["validators"].append(validators.Regexp(regex=field.regex))
-        self._string_common(model, field, kwargs)
-        password_field = kwargs.pop("password", False)
-        textarea_field = kwargs.pop("textarea", False) or not field.max_length
-        if password_field:
-            return fields.PasswordField(**kwargs)
-        if textarea_field:
-            return fields.TextAreaField(**kwargs)
-        return fields.StringField(**kwargs)
+        pass
 
     def conv_URL(self, model, field, kwargs):
-        kwargs["validators"].append(validators.URL())
-        self._string_common(model, field, kwargs)
-        return fields.StringField(**kwargs)
+        pass
 
     def conv_Email(self, model, field, kwargs):
-        kwargs["validators"].append(validators.Email())
-        self._string_common(model, field, kwargs)
-        return fields.StringField(**kwargs)
+        pass
 
     def conv_Int(self, model, field, kwargs):
-        self._number_common(model, field, kwargs)
-        return fields.IntegerField(**kwargs)
+        pass
 
     def conv_Float(self, model, field, kwargs):
-        self._number_common(model, field, kwargs)
-        return fields.FloatField(**kwargs)
+        pass
 
     def conv_Decimal(self, model, field, kwargs):
-        self._number_common(model, field, kwargs)
-        kwargs["places"] = getattr(field, "precision", None)
-        return fields.DecimalField(**kwargs)
+        pass
 
     def conv_Boolean(self, model, field, kwargs):
-        return fields.BooleanField(**kwargs)
+        pass
 
     def conv_Date(self, model, field, kwargs):
-        return fields.DateField(**kwargs)
+        pass
 
     def conv_Binary(self, model, field, kwargs):
         # TODO: may be set file field that will save file`s data to MongoDB
-        if field.max_bytes:
-            kwargs["validators"].append(validators.Length(max=field.max_bytes))
-        return fields.FileField(**kwargs)
+        pass
 
     def conv_Dict(self, model, field, kwargs):
-        return fields.TextAreaField(**kwargs)
+        pass
 
     def conv_SortedList(self, model, field, kwargs):
         # TODO: sort functionality, may be need sortable widget
-        return self.conv_List(model, field, kwargs)
+        pass
 
     def conv_GeoLocation(self, model, field, kwargs):
         # TODO: create geo field and widget (also GoogleMaps)
-        return
+        pass
 
     def conv_ObjectId(self, model, field, kwargs):
-        return
+        pass
 
     def conv_GenericReference(self, model, field, kwargs):
-        return
+        pass
 
     # Existing converters
 
     def conv_DateTime(self, model, field, kwargs):
-        kwargs["widget"] = form.DateTimePickerWidget()
-        return fields.DateTimeField(**kwargs)
+        pass
 
     def conv_List(self, model, field, kwargs):
-        if field.field is None:
-            raise ValueError(
-                f'ListField "{field.name}" must have field specified for model {model}'
-            )
-
-        if isinstance(field.field, ReferenceField):
-            loader = getattr(self.view, "_form_ajax_refs", {}).get(field.name)
-            if loader:
-                return AjaxSelectMultipleField(loader, **kwargs)
-
-            return ModelSelectMultipleField(model=field.field.document_type, **kwargs)
-
-        # Create converter
-        view = self._get_subdocument_config(field.name)
-        converter = self.clone_converter(view)
-
-        if field.field.choices:
-            kwargs["multiple"] = True
-            return converter.convert(model, field.field, kwargs)
-
-        unbound_field = converter.convert(model, field.field, {})
-        return InlineFieldList(unbound_field, min_entries=0, **kwargs)
+        pass
 
     def conv_EmbeddedDocument(self, model, field, kwargs):
         # FormField does not support validators
-        kwargs["validators"] = []
-
-        view = self._get_subdocument_config(field.name)
-
-        form_opts = form.FormOpts(
-            widget_args=getattr(view, "form_widget_args", None),
-            form_rules=view._form_rules,
-        )
-
-        form_class = view.get_form()
-        if form_class is None:
-            converter = self.clone_converter(view)
-            form_class = get_form(
-                field.document_type_obj,
-                converter,
-                base_class=view.form_base_class or form.BaseForm,
-                only=view.form_columns,
-                exclude=view.form_excluded_columns,
-                field_args=view.form_args,
-                extra_fields=view.form_extra_fields,
-            )
-
-            form_class = view.postprocess_form(form_class)
-
-        return ModelFormField(
-            field.document_type_obj, view, form_class, form_opts=form_opts, **kwargs
-        )
+        pass
 
     def conv_Reference(self, model, field, kwargs):
-        kwargs["allow_blank"] = not field.required
-
-        loader = getattr(self.view, "_form_ajax_refs", {}).get(field.name)
-        if loader:
-            return AjaxSelectField(loader, **kwargs)
-
-        return ModelSelectField(model=field.document_type, **kwargs)
+        pass
 
     def conv_File(self, model, field, kwargs):
-        return MongoFileField(**kwargs)
+        pass
 
     def conv_image(self, model, field, kwargs):
-        return MongoImageField(**kwargs)
+        pass
 
     def coerce(self, field_type):
         coercions = {

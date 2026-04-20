@@ -46,9 +46,7 @@ class _BlueprintWithHostSupport(FlaskBlueprint):
     def make_setup_state(
         self, app: App, options: t.Any, first_registration: bool = False
     ) -> _BlueprintSetupStateWithHostSupport:
-        return _BlueprintSetupStateWithHostSupport(
-            self, app, options, first_registration
-        )
+        pass
 
     def attach_url_defaults_and_value_preprocessor(self, app: Flask, host: str) -> None:
         if host != ADMIN_ROUTES_HOST_VARIABLE:
@@ -60,10 +58,7 @@ class _BlueprintWithHostSupport(FlaskBlueprint):
         def inject_admin_routes_host_if_required(
             endpoint: str, values: dict[str, t.Any]
         ) -> None:
-            if app.url_map.is_endpoint_expecting(
-                endpoint, ADMIN_ROUTES_HOST_VARIABLE_NAME
-            ):
-                values.setdefault(ADMIN_ROUTES_HOST_VARIABLE_NAME, request.host)
+            pass
 
         # Automatically strip `admin_routes_host` from the endpoint values so
         # that the view methods don't receive that parameter, as it's not actually
@@ -72,11 +67,4 @@ class _BlueprintWithHostSupport(FlaskBlueprint):
         def strip_admin_routes_host_from_static_endpoint(
             endpoint: str | None, values: dict[str, t.Any] | None
         ) -> None:
-            if (
-                endpoint
-                and values
-                and app.url_map.is_endpoint_expecting(
-                    endpoint, ADMIN_ROUTES_HOST_VARIABLE_NAME
-                )
-            ):
-                values.pop(ADMIN_ROUTES_HOST_VARIABLE_NAME, None)
+            pass

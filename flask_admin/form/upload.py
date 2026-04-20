@@ -222,12 +222,7 @@ class FileUploadField(fields.StringField):
         :param filename:
             File name to check
         """
-        if not self.allowed_extensions:
-            return True
-
-        return "." in filename and filename.rsplit(".", 1)[1].lower() in map(
-            lambda x: x.lower(), self.allowed_extensions
-        )
+        pass
 
     def _is_uploaded_file(
         self, data: FileStorage | None | str
@@ -235,25 +230,7 @@ class FileUploadField(fields.StringField):
         return data and isinstance(data, FileStorage) and data.filename
 
     def pre_validate(self, form: BaseForm) -> None:
-        if self._is_uploaded_file(self.data) and not self.is_file_allowed(
-            self.data.filename  # type:ignore[union-attr]
-        ):
-            raise ValidationError(gettext("Invalid file extension"))
-
-        # Handle overwriting existing content
-        if not self._is_uploaded_file(self.data):
-            return
-
-        if not self._allow_overwrite and os.path.exists(
-            self._get_path(
-                self.data.filename  # type:ignore[union-attr]
-            )
-        ):
-            raise ValidationError(
-                gettext(
-                    f'File "{self.data.filename}" already exists.'  # type:ignore[union-attr]
-                )
-            )
+        pass
 
     def process(
         self,
@@ -261,28 +238,10 @@ class FileUploadField(fields.StringField):
         data: UnsetValue = unset_value,
         extra_filters: t.Sequence[t.Any] | None = None,
     ) -> None:
-        if formdata:
-            marker = f"_{self.name}-delete"
-            if marker in formdata:
-                self._should_delete = True
-
-        if int(wtforms_version[0]) < 3:
-            return super().process(formdata, data)  # type:ignore[arg-type]
-        else:
-            return super(FileUploadField, self).process(  # noqa
-                formdata,  # type: ignore[arg-type]
-                data,
-                extra_filters,
-            )
+        pass
 
     def process_formdata(self, valuelist: list[str | FileStorage]) -> None:
-        if self._should_delete:
-            self.data = None
-        elif valuelist:
-            for data in valuelist:
-                if self._is_uploaded_file(data):
-                    self.data = data  # type:ignore[assignment]
-                    break
+        pass
 
     def populate_obj(self, obj: t.Any, name: str) -> None:
         field = getattr(obj, name, None)
@@ -472,13 +431,7 @@ class ImageUploadField(FileUploadField):
         )
 
     def pre_validate(self, form: BaseForm) -> None:
-        super().pre_validate(form)
-
-        if self._is_uploaded_file(self.data):
-            try:
-                self.image = Image.open(self.data)  # type:ignore[arg-type]
-            except Exception as e:
-                raise ValidationError(f"Invalid image: {e}") from e
+        pass
 
     # Deletion
     def _delete_file(self, filename: str) -> None:
@@ -569,12 +522,11 @@ def namegen_filename(obj: t.Any, file_data: FileStorage) -> str:
     """
     Generate secure filename for uploaded file.
     """
-    return secure_filename(file_data.filename)  # type:ignore[arg-type]
+    pass
 
 
 def thumbgen_filename(filename: str) -> str:
     """
     Generate thumbnail name from filename.
     """
-    name, ext = op.splitext(filename)
-    return f"{name}_thumb{ext}"
+    pass

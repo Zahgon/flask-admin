@@ -44,7 +44,7 @@ class BaseRule:
         """
         A list of visible fields for the given rule.
         """
-        return []
+        pass
 
     def __call__(
         self,
@@ -106,11 +106,7 @@ class NestedRule(BaseRule):
         """
         Return visible fields for all child rules.
         """
-        visible_fields = []
-        for rule in self.rules:
-            for field in rule.visible_fields:  # type:ignore[union-attr]
-                visible_fields.append(field)
-        return visible_fields
+        pass
 
     def __iter__(self) -> t.Iterable[t.Union[BaseRule, str, "Header"]]:
         """
@@ -220,25 +216,7 @@ class Macro(BaseRule):
         :param name:
             Macro name. May be full path (with dots)
         """
-        parts = name.split(".")
-
-        try:
-            field = context.resolve(parts[0])
-        except AttributeError as err:
-            raise Exception(
-                'Your template is missing "{% set render_ctx = h.resolve_ctx() %}"'
-            ) from err
-
-        if not field:
-            return None
-
-        for p in parts[1:]:
-            field = getattr(field, p, None)
-
-            if not field:
-                return field
-
-        return field  # type: ignore[return-value]
+        pass
 
     def __call__(
         self,
@@ -308,7 +286,7 @@ class Container(Macro):
 
     @property
     def visible_fields(self) -> list[str]:
-        return self.child_rule.visible_fields
+        pass
 
     def __call__(
         self,
@@ -331,9 +309,7 @@ class Container(Macro):
         context = helpers.get_render_ctx()
 
         def caller(**kwargs: t.Any) -> None:
-            return context.call(  # type:ignore[union-attr, return-value]
-                self.child_rule, form, form_opts, kwargs
-            )
+            pass
 
         args = dict(field_args)
         args["caller"] = caller
@@ -360,7 +336,7 @@ class Field(Macro):
 
     @property
     def visible_fields(self) -> list[str]:
-        return [self.field_name]
+        pass
 
     def __call__(
         self,
@@ -526,11 +502,7 @@ class Group(Macro):
 
     @property
     def visible_fields(self) -> list[str]:
-        fields = [self.field_name]
-        for cnf in self._addons:
-            if cnf["type"] == "field":
-                fields.append(cnf["name"])
-        return fields
+        pass
 
     def __call__(
         self,
@@ -624,11 +596,7 @@ class RuleSet:
 
     @property
     def visible_fields(self) -> list[str]:
-        visible_fields = []
-        for rule in self.rules:
-            for field in rule.visible_fields:
-                visible_fields.append(field)
-        return visible_fields
+        pass
 
     def convert_string(self, value: str) -> BaseRule:
         """

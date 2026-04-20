@@ -27,24 +27,7 @@ def _strip_leading_slash_from(
 
     def decorator(func: t.Callable[P, R]) -> t.Callable[P, R]:
         @functools.wraps(func)
-        def wrapper(*args: t.Any, **kwargs: t.Any) -> t.Any:
-            args: list[t.Any] = list(args)  # type: ignore[no-redef]
-            arg_names = func.__code__.co_varnames[: func.__code__.co_argcount]
-
-            if arg_name in arg_names:
-                index = arg_names.index(arg_name)
-
-                # Positional argument found
-                if index < len(args):
-                    args[index] = args[index].lstrip("/")  # type: ignore[index]
-
-                # Keyword argument found
-                elif arg_name in kwargs:
-                    kwargs[arg_name] = kwargs[arg_name].lstrip("/")
-
-            return func(*args, **kwargs)
-
-        return wrapper
+        pass
 
     return decorator
 
@@ -88,43 +71,7 @@ class S3Storage(BaseFileStorage):
 
     @_strip_leading_slash_from("path")
     def get_files(self, path: str, directory: str) -> list[t.Any]:
-        def _strip_path(name: str, path: str) -> str:
-            if name.startswith(path):
-                return name.replace(path, "", 1)
-            return name
-
-        def _remove_trailing_slash(name: str) -> str:
-            return name[:-1]
-
-        files = []
-        directories = []
-        if path and not path.endswith(self.separator):
-            path += self.separator
-
-        try:
-            paginator = self.s3_client.get_paginator("list_objects_v2")
-            for page in paginator.paginate(
-                Bucket=self.bucket_name, Prefix=path, Delimiter=self.separator
-            ):
-                for common_prefix in page.get("CommonPrefixes", []):
-                    name = _remove_trailing_slash(
-                        _strip_path(common_prefix["Prefix"], path)
-                    )
-                    key_name = _remove_trailing_slash(common_prefix["Prefix"])
-                    directories.append((name, key_name, True, 0, 0))
-
-                for obj in page.get("Contents", []):
-                    if obj["Key"] == path:
-                        continue
-
-                    last_modified = int(obj["LastModified"].timestamp())
-                    name = _strip_path(obj["Key"], path)
-                    files.append((name, obj["Key"], False, obj["Size"], last_modified))
-
-        except ClientError as e:
-            raise ValueError(f"Failed to list files: {e}") from e
-
-        return directories + files
+        pass
 
     def _get_bucket_list_prefix(self, path: str) -> str:
         parts = path.split(self.separator)
@@ -173,12 +120,7 @@ class S3Storage(BaseFileStorage):
 
     @_strip_leading_slash_from("path")
     def get_breadcrumbs(self, path: str) -> list[tuple[str, str]]:
-        accumulator = []
-        breadcrumbs = []
-        for n in path.split(self.separator):
-            accumulator.append(n)
-            breadcrumbs.append((n, self.separator.join(accumulator)))
-        return breadcrumbs
+        pass
 
     @_strip_leading_slash_from("file_path")
     def send_file(self, file_path: str) -> Response:
@@ -194,15 +136,7 @@ class S3Storage(BaseFileStorage):
 
     @_strip_leading_slash_from("path")
     def save_file(self, path: str, file_data: t.Any) -> None:
-        try:
-            self.s3_client.upload_fileobj(  # type: ignore[attr-defined]
-                file_data.stream,
-                self.bucket_name,
-                path,
-                ExtraArgs={"ContentType": file_data.content_type},
-            )
-        except ClientError as e:
-            raise ValueError(f"Failed to upload file: {e}") from e
+        pass
 
     @_strip_leading_slash_from("directory")
     def delete_tree(self, directory: str) -> None:
@@ -241,18 +175,7 @@ class S3Storage(BaseFileStorage):
     @_strip_leading_slash_from("src")
     @_strip_leading_slash_from("dst")
     def rename_path(self, src: str, dst: str) -> None:
-        if self.is_dir(src):
-            self._check_empty_directory(src)
-            src += self.separator
-            dst += self.separator
-        try:
-            copy_source = {"Bucket": self.bucket_name, "Key": src}
-            self.s3_client.copy_object(  # type: ignore[attr-defined]
-                CopySource=copy_source, Bucket=self.bucket_name, Key=dst
-            )
-            self.delete_file(src)
-        except ClientError as e:
-            raise ValueError(f"Failed to rename path: {e}") from e
+        pass
 
     def _is_directory_empty(self, path: str) -> bool:
         keys = self._get_path_keys(path + self.separator)
@@ -260,22 +183,11 @@ class S3Storage(BaseFileStorage):
 
     @_strip_leading_slash_from("path")
     def read_file(self, path: str) -> T_RESPONSE:
-        try:
-            response = self.s3_client.get_object(  # type: ignore[attr-defined]
-                Bucket=self.bucket_name, Key=path
-            )
-            return response["Body"].read().decode("utf-8")
-        except ClientError as e:
-            raise ValueError(f"Failed to read file: {e}") from e
+        pass
 
     @_strip_leading_slash_from("path")
     def write_file(self, path: str, content: str) -> None:
-        try:
-            self.s3_client.put_object(  # type: ignore[attr-defined]
-                Bucket=self.bucket_name, Key=path, Body=content
-            )
-        except ClientError as e:
-            raise ValueError(f"Failed to write file: {e}") from e
+        pass
 
 
 class S3FileAdmin(BaseFileAdmin):

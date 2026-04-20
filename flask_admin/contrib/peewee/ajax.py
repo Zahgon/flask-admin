@@ -49,35 +49,15 @@ class QueryAjaxModelLoader(AjaxModelLoader):
         return remote_fields
 
     def format(self, model: T_PEEWEE_MODEL | None) -> tuple[t.Any, str] | None:  # type: ignore[override]
-        if not model:
-            return None
-
-        return (getattr(model, self.pk), as_unicode(model))
+        pass
 
     def get_one(self, pk: t.Any) -> t.Any:
-        return self.model.get(**{self.pk: pk})
+        pass
 
     def get_list(
         self, term: str, offset: int = 0, limit: int = DEFAULT_PAGE_SIZE
     ) -> list[t.Any]:
-        query = self.model.select()
-
-        if len(term) > 0:
-            stmt = None
-            for field in self._cached_fields:
-                q = field ** (f"%{term}%")
-
-                if stmt is None:
-                    stmt = q
-                else:
-                    stmt |= q
-
-            query = query.where(stmt)
-
-        if offset:
-            query = query.offset(offset)
-
-        return list(query.limit(limit).execute())
+        pass
 
 
 def create_ajax_loader(

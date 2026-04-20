@@ -104,52 +104,24 @@ class QuerySelectField(SelectFieldBase):
         self._object_list: list[tuple[str, t.Any]] | None = None
 
     def _get_data(self) -> t.Any:
-        if self._formdata is not None:
-            for pk, obj in self._get_object_list():
-                if pk == self._formdata:
-                    self._set_data(obj)
-                    break
-        return self._data
+        pass
 
     def _set_data(self, data: t.Any) -> None:
-        self._data = data
-        self._formdata: set[str] | str | None = None
+        pass
 
     data = property(_get_data, _set_data)
 
     def _get_object_list(self) -> list[tuple[str, t.Any]]:
-        if self._object_list is None:
-            query = self.query or self.query_factory()
-            get_pk = self.get_pk
-            self._object_list = [(text_type(get_pk(obj)), obj) for obj in query]
-        return self._object_list
+        pass
 
     def iter_choices(self) -> t.Iterator[T_ITER_CHOICES]:  # type: ignore[override]
-        if self.allow_blank:
-            yield _iter_choices_wtforms_compat(
-                "__None", self.blank_text, self.data is None
-            )
-
-        for pk, obj in self._get_object_list():
-            yield _iter_choices_wtforms_compat(
-                pk, self.get_label(obj), obj == self.data
-            )
+        pass
 
     def process_formdata(self, valuelist: list[str]) -> None:
-        if valuelist:
-            if self.allow_blank and valuelist[0] == "__None":
-                self.data = None
-            else:
-                self._data = None
-                self._formdata = valuelist[0]
+        pass
 
     def pre_validate(self, form: form.BaseForm) -> None:
-        if not self.allow_blank or self.data is not None:
-            for _pk, obj in self._get_object_list():
-                if self.data == obj:
-                    break
-            else:
-                raise ValidationError(self.gettext("Not a valid choice"))
+        pass
 
 
 class QuerySelectMultipleField(QuerySelectField):
@@ -177,43 +149,21 @@ class QuerySelectMultipleField(QuerySelectField):
         self._invalid_formdata = False
 
     def _get_data(self) -> t.Any:
-        formdata = self._formdata
-        if formdata is not None:
-            data = []
-            for pk, obj in self._get_object_list():
-                if not formdata:
-                    break
-                elif pk in formdata:
-                    formdata.remove(pk)
-                    data.append(obj)
-            if formdata:
-                self._invalid_formdata = True
-            self._set_data(data)
-        return self._data
+        pass
 
     def _set_data(self, data: list[t.Any]) -> None:
-        self._data = data
-        self._formdata: set[str] | None = None
+        pass
 
     data = property(_get_data, _set_data)
 
     def iter_choices(self) -> t.Iterator[T_ITER_CHOICES]:  # type: ignore[override]
-        for pk, obj in self._get_object_list():
-            yield _iter_choices_wtforms_compat(
-                pk, self.get_label(obj), obj in self.data
-            )
+        pass
 
     def process_formdata(self, valuelist: t.Iterable[str]) -> None:
-        self._formdata = set(valuelist)
+        pass
 
     def pre_validate(self, form: form.BaseForm) -> None:
-        if self._invalid_formdata:
-            raise ValidationError(self.gettext("Not a valid choice"))
-        elif self.data:
-            obj_list = list(x[1] for x in self._get_object_list())
-            for v in self.data:
-                if v not in obj_list:
-                    raise ValidationError(self.gettext("Not a valid choice"))
+        pass
 
 
 class CheckboxListField(QuerySelectMultipleField):
@@ -269,9 +219,7 @@ class InlineHstoreList(InlineFieldList):
         """SQLAlchemy returns a dict for HSTORE columns, but WTForms cannot
         process a dict. This overrides `process` to convert the dict
         returned by SQLAlchemy to a list of classes before processing."""
-        if isinstance(data, dict):
-            data = [KeyValue(k, v) for k, v in iteritems(data)]
-        super().process(formdata, data, extra_filters)
+        pass
 
     def populate_obj(self, obj: t.Any, name: str) -> None:
         """Combines each FormField key/value into a dictionary for storage"""
@@ -347,7 +295,7 @@ class InlineModelFormList(InlineFieldList):
         super().__init__(form_field, **kwargs)
 
     def display_row_controls(self, field: InlineModelFormField) -> bool:
-        return field.get_pk() is not None
+        pass
 
     def populate_obj(self, obj: t.Any, name: str) -> None:
         values = getattr(obj, name, None)
@@ -447,8 +395,7 @@ class InlineModelOneToOneField(InlineModelFormField):
 
 def get_pk_from_identity(obj: t.Any) -> str:
     # TODO: Remove me
-    key = identity_key(instance=obj)[1]
-    return ":".join(text_type(x) for x in key)
+    pass
 
 
 def get_obj_pk(obj: t.Any, pk: str | tuple[str, ...]) -> str | tuple[str, ...]:
